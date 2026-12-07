@@ -1,0 +1,6 @@
+{
+  "name": "MQ6 – Présentation Interactive CSS : Transitions & Animations",
+  "description": "Présentation interactive plein écran pour l'enseignement en classe des transitions, transformations et animations CSS (41 diapositives avec démonstrations en direct et code source synchronisé).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

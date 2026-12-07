@@ -1,0 +1,4073 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MQ6 – Présentation Interactive CSS : Transitions &amp; Animations</title>
+  <meta name="description" content="Présentation interactive plein écran pour l'enseignement en classe des transitions, transformations et animations CSS (41 diapositives avec démonstrations en direct et code source synchronisé)." />
+  <meta property="og:title" content="MQ6 – Présentation Interactive CSS : Transitions &amp; Animations" />
+  <meta property="og:description" content="Présentation interactive plein écran pour l'enseignement en classe des transitions, transformations et animations CSS." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-main: #101827;
+      --bg-sec: #172338;
+      --gold: #D4A017;
+      --blue: #38BDF8;
+      --text-main: #F8FAFC;
+      --text-sec: #CBD5E1;
+      --text-muted: #94A3B8;
+      --code-bg: #0B1120;
+      --code-border: #334155;
+      --emerald: #10B981;
+      --coral: #F43F5E;
+      --font-sans: 'Segoe UI', 'Noto Sans Arabic', 'Tahoma', 'DejaVu Sans', 'Arial', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', 'Courier New', ui-monospace, SFMono-Regular, monospace;
+      --slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Presentation Viewport & Vertical Track */
+    #presentation-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-main);
+      direction: ltr;
+    }
+
+    #slide-track {
+      width: 100%;
+      height: 100%;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.62s var(--slide-ease);
+      will-change: transform;
+    }
+
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      padding: clamp(12px, 1.5vh, 22px) clamp(18px, 2.2vw, 38px);
+      gap: clamp(10px, 1.25vh, 18px);
+      background-color: var(--bg-main);
+      direction: ltr;
+    }
+
+    /* Top Area */
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.6vh, 8px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding-bottom: clamp(8px, 1vh, 12px);
+      min-width: 0;
+    }
+
+    .slide-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: clamp(13px, 0.95vw, 17px);
+      color: var(--text-muted);
+    }
+
+    .slide-meta-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lesson-name {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .meta-sep {
+      color: #475569;
+    }
+
+    .slide-counter {
+      color: var(--gold);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    .slide-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--code-border);
+      background: var(--bg-sec);
+      color: var(--text-sec);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #1E293B;
+      color: var(--text-main);
+      border-color: var(--blue);
+    }
+
+    .nav-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .slide-titles-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .title-fr {
+      margin: 0;
+      font-size: clamp(24px, 2.25vw, 44px);
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-ar {
+      margin: 0;
+      font-size: clamp(22px, 2.0vw, 38px);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.2;
+      direction: rtl;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main 2 Fixed Columns: Left 55% Demo | Right 45% Code */
+    .slide-body {
+      display: grid;
+      grid-template-columns: 55fr 45fr;
+      gap: clamp(14px, 1.5vw, 24px);
+      min-height: 0;
+      direction: ltr;
+    }
+
+    /* Left Column: Demonstration */
+    .demo-column {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.2vh, 16px);
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .ar-explanation {
+      background: var(--bg-sec);
+      border: 1px solid var(--code-border);
+      border-radius: 12px;
+      padding: clamp(10px, 1.1vh, 16px) clamp(14px, 1.4vw, 22px);
+      direction: rtl;
+      text-align: right;
+      font-size: clamp(17px, 1.42vw, 28px);
+      line-height: 1.45;
+      color: var(--text-main);
+      flex-shrink: 0;
+      user-select: text;
+    }
+
+    .ar-explanation code {
+      font-family: var(--font-mono);
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      direction: ltr;
+      display: inline-block;
+      margin: 0 2px;
+    }
+
+    .demo-panel {
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-sec);
+      border: 1px solid var(--code-border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .demo-stage {
+      flex: 1;
+      min-height: 0;
+      padding: clamp(12px, 1.5vh, 24px) clamp(14px, 1.5vw, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 1.2vh, 18px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-controls {
+      flex-shrink: 0;
+      background: rgba(11, 17, 32, 0.7);
+      border-top: 1px solid var(--code-border);
+      padding: clamp(8px, 1vh, 14px) clamp(12px, 1.3vw, 20px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px clamp(16px, 1.8vw, 28px);
+    }
+
+    /* Shared Interactive Classroom Controls */
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--code-border);
+      background: #1E293B;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: clamp(14px, 1.05vw, 19px);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: #283548;
+      border-color: var(--blue);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--gold);
+      color: #0B1120;
+      border-color: var(--gold);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #EAB308;
+      border-color: #EAB308;
+    }
+
+    .ctrl-btn.active-opt {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(14px, 1.05vw, 19px);
+      color: var(--text-sec);
+      font-weight: 600;
+    }
+
+    .ctrl-group select {
+      background: #0B1120;
+      color: var(--text-main);
+      border: 1px solid var(--code-border);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1vw, 18px);
+      cursor: pointer;
+    }
+
+    .ctrl-group select:focus-visible,
+    .ctrl-group input[type="range"]:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .ctrl-range {
+      accent-color: var(--gold);
+      width: clamp(110px, 11vw, 180px);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .ctrl-val {
+      font-family: var(--font-mono);
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      min-width: 54px;
+      text-align: right;
+    }
+
+    .demo-label {
+      font-size: clamp(15px, 1.2vw, 23px);
+      font-weight: 600;
+      color: var(--text-sec);
+      text-align: center;
+    }
+
+    .demo-sublabel {
+      font-size: clamp(13px, 0.95vw, 18px);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Right Column: Code Editor */
+    .code-column {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 14px;
+      overflow: hidden;
+      direction: ltr;
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #0F172A;
+      border-bottom: 1px solid var(--code-border);
+      flex-shrink: 0;
+    }
+
+    .code-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .code-tab {
+      padding: 7px 16px;
+      border: 1px solid transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: 7px 7px 0 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 0.98vw, 18px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .code-tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .code-tab.active {
+      color: var(--gold);
+      background: var(--code-bg);
+      border-color: var(--code-border);
+      border-bottom-color: var(--gold);
+    }
+
+    .code-tab:focus-visible,
+    .copy-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .copy-btn {
+      padding: 6px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--code-border);
+      background: #1E293B;
+      color: var(--text-sec);
+      font-family: var(--font-sans);
+      font-size: clamp(13px, 0.9vw, 16px);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--blue);
+      color: var(--text-main);
+    }
+
+    .copy-btn.copied {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald);
+      color: #6EE7B7;
+    }
+
+    .code-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: clamp(12px, 1.3vh, 18px) clamp(10px, 1.1vw, 16px);
+      user-select: text;
+      scrollbar-width: thin;
+      scrollbar-color: #334155 #0B1120;
+    }
+
+    .code-scroll::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    .code-scroll::-webkit-scrollbar-track {
+      background: #0B1120;
+    }
+
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 5px;
+    }
+
+    .code-lines {
+      display: table;
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: clamp(14.5px, 1.04vw, 20.5px);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .code-line {
+      display: table-row;
+    }
+
+    .code-line:hover {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .line-num {
+      display: table-cell;
+      width: 2.6em;
+      padding-right: 16px;
+      text-align: right;
+      color: #475569;
+      user-select: none;
+      vertical-align: top;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .line-text {
+      display: table-cell;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #E2E8F0;
+    }
+
+    /* Syntax Highlighting Palette */
+    .tok-com { color: #64748B; font-style: italic; }
+    .tok-tag { color: #38BDF8; }
+    .tok-attr { color: #93C5FD; }
+    .tok-str { color: #34D399; }
+    .tok-sel { color: #F472B6; }
+    .tok-at { color: #C084FC; font-weight: 700; }
+    .tok-prop { color: #7DD3FC; }
+    .tok-val { color: #FBBF24; }
+    .tok-fn { color: #A78BFA; }
+    .tok-kw { color: #F472B6; font-weight: 600; }
+    .tok-punc { color: #94A3B8; }
+
+    /* =====================================================================
+       SLIDE-SPECIFIC LIVE DEMONSTRATION STYLES
+       ===================================================================== */
+
+    /* Slide 1: Animation CSS */
+    .s1-card {
+      width: clamp(180px, 18vw, 270px);
+      height: clamp(140px, 16vh, 210px);
+      border-radius: 18px;
+      background: linear-gradient(135deg, #1E3A8A, #0284C7);
+      border: 2px solid #38BDF8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #F8FAFC;
+      font-size: clamp(18px, 1.4vw, 26px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.6s ease, background 0.6s ease, border-color 0.6s ease, border-radius 0.6s ease;
+    }
+    .s1-card.active, .s1-card:hover {
+      transform: scale(1.12) rotate(4deg);
+      background: linear-gradient(135deg, #B45309, #D4A017);
+      border-color: #FEF08A;
+      border-radius: 36px;
+    }
+
+    /* Slide 2: Etat initial et etat final */
+    .s2-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(16px, 2vw, 34px);
+      width: 100%;
+    }
+    .s2-marker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .s2-ghost {
+      width: clamp(90px, 8vw, 130px);
+      height: clamp(90px, 8vw, 130px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: clamp(15px, 1.1vw, 20px);
+    }
+    .s2-ghost.init {
+      background: #1E3A8A;
+      border: 2px dashed #38BDF8;
+      border-radius: 12px;
+      color: #E2E8F0;
+    }
+    .s2-ghost.final {
+      background: #D4A017;
+      border: 2px dashed #FEF08A;
+      border-radius: 50%;
+      color: #0B1120;
+      transform: scale(1.1);
+    }
+    .s2-live {
+      width: clamp(130px, 12vw, 180px);
+      height: clamp(130px, 12vw, 180px);
+      background: #1E3A8A;
+      border: 3px solid #38BDF8;
+      border-radius: 14px;
+      color: #F8FAFC;
+      font-weight: 700;
+      font-size: clamp(17px, 1.25vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.7s ease;
+    }
+    .s2-live.is-final {
+      background: #D4A017;
+      border-color: #FEF08A;
+      border-radius: 50%;
+      color: #0B1120;
+      transform: scale(1.15);
+    }
+
+    /* Slide 3 & 7 & 14 & 32: Track bars */
+    .track-list {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(10px, 1.3vh, 18px);
+    }
+    .track-row {
+      display: grid;
+      grid-template-columns: clamp(120px, 13vw, 200px) 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    .track-name {
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1.05vw, 19px);
+      font-weight: 700;
+      color: var(--text-sec);
+      text-align: right;
+    }
+    .track-rail {
+      position: relative;
+      height: clamp(42px, 5.2vh, 58px);
+      background: #0F172A;
+      border: 1px solid var(--code-border);
+      border-radius: 10px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+    }
+    .track-puck {
+      width: clamp(40px, 4.5vh, 50px);
+      height: clamp(32px, 4vh, 46px);
+      border-radius: 7px;
+      background: var(--blue);
+      color: #0B1120;
+      font-weight: 800;
+      font-size: clamp(13px, 0.9vw, 16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateX(0);
+    }
+
+    /* Slide 4: Transition toggle */
+    .s4-btn {
+      padding: clamp(16px, 2.2vh, 26px) clamp(32px, 3.8vw, 56px);
+      font-size: clamp(20px, 1.7vw, 30px);
+      font-weight: 700;
+      border-radius: 14px;
+      border: 2px solid #38BDF8;
+      background: #1E2A4A;
+      color: #F8FAFC;
+      cursor: pointer;
+    }
+    .s4-btn.has-trans {
+      transition: background-color 0.5s ease, color 0.5s ease, transform 0.5s ease, border-color 0.5s ease;
+    }
+    .s4-btn:hover, .s4-btn.toggled {
+      background: #D4A017;
+      color: #0B1120;
+      border-color: #FEF08A;
+      transform: scale(1.1) translateY(-6px);
+    }
+
+    /* Slide 5 & 6: Transition properties & shorthand */
+    .s5-box {
+      width: clamp(150px, 15vw, 220px);
+      height: clamp(110px, 13vh, 170px);
+      border-radius: 14px;
+      background: #0284C7;
+      border: 2px solid #7DD3FC;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: clamp(17px, 1.3vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+    }
+    .s5-box.active, .s5-box:hover {
+      background: #D4A017;
+      color: #0B1120;
+      transform: translateX(70px) scale(1.12);
+      border-radius: 40px;
+    }
+
+    /* Slide 8: Triggers + Toast */
+    .s8-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      padding: 20px;
+    }
+    .s8-btn {
+      padding: clamp(16px, 2vh, 24px) clamp(30px, 3.4vw, 50px);
+      border-radius: 12px;
+      border: 2px solid #38BDF8;
+      background: #1E2A4A;
+      color: #F8FAFC;
+      font-size: clamp(20px, 1.6vw, 28px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.35s ease, color 0.35s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .s8-btn:hover {
+      background: #D4A017;
+      color: #0B1120;
+      border-color: #FEF08A;
+    }
+    .s8-btn:focus, .s8-btn:focus-visible {
+      outline: 4px solid #38BDF8;
+      outline-offset: 6px;
+      box-shadow: 0 0 0 8px rgba(56, 189, 248, 0.25);
+    }
+    .s8-btn:active {
+      transform: scale(0.93);
+      background: #10B981;
+      color: #0B1120;
+    }
+    .s8-toast {
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      background: #10B981;
+      color: #0B1120;
+      font-weight: 700;
+      font-size: clamp(16px, 1.25vw, 22px);
+      padding: 10px 22px;
+      border-radius: 10px;
+      border: 2px solid #A7F3D0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .s8-btn:hover + .s8-toast {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .s8-states {
+      display: flex;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1vw, 18px);
+      color: var(--text-sec);
+    }
+    .s8-state-item {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--code-border);
+      background: #0F172A;
+    }
+    .s8-state-item.on {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(212, 160, 23, 0.14);
+    }
+
+    /* Slide 9: Where to place transition */
+    .s9-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(16px, 2vw, 32px);
+      width: 100%;
+      max-width: 720px;
+    }
+    .s9-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #0F172A;
+      border: 1px solid var(--code-border);
+    }
+    .s9-box {
+      width: clamp(120px, 12vw, 175px);
+      height: clamp(95px, 11vh, 140px);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: clamp(16px, 1.2vw, 22px);
+      cursor: pointer;
+    }
+    .s9-good {
+      background: #0284C7;
+      color: #FFFFFF;
+      transition: transform 0.6s ease, background-color 0.6s ease;
+    }
+    .s9-good:hover {
+      background: #10B981;
+      transform: scale(1.12);
+    }
+    .s9-bad {
+      background: #0284C7;
+      color: #FFFFFF;
+    }
+    .s9-bad:hover {
+      background: #F43F5E;
+      transform: scale(1.12);
+      transition: transform 0.6s ease, background-color 0.6s ease;
+    }
+
+    /* Slide 10: Transform doesn't affect neighbors */
+    .s10-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      position: relative;
+    }
+    .s10-item {
+      width: clamp(105px, 10vw, 155px);
+      height: clamp(95px, 11vh, 145px);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: clamp(15px, 1.15vw, 21px);
+      border: 2px solid #475569;
+      background: #1E293B;
+      color: var(--text-sec);
+    }
+    .s10-mid-slot {
+      position: relative;
+      width: clamp(105px, 10vw, 155px);
+      height: clamp(95px, 11vh, 145px);
+      border: 2px dashed #64748B;
+      border-radius: 12px;
+    }
+    .s10-target {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: #D4A017;
+      color: #0B1120;
+      border: 2px solid #FEF08A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(15px, 1.15vw, 21px);
+      transition: transform 0.5s ease;
+    }
+
+    /* Slide 11: Transform functions */
+    .s11-box {
+      width: clamp(130px, 12vw, 180px);
+      height: clamp(110px, 12vh, 160px);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #38BDF8, #0284C7);
+      border: 3px solid #BAE6FD;
+      color: #0B1120;
+      font-weight: 800;
+      font-size: clamp(17px, 1.3vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s ease;
+    }
+
+    /* Slide 12: Opacity */
+    .s12-backdrop {
+      width: clamp(260px, 28vw, 420px);
+      height: clamp(160px, 20vh, 250px);
+      border-radius: 16px;
+      background: repeating-linear-gradient(
+        45deg,
+        #1E293B,
+        #1E293B 18px,
+        #334155 18px,
+        #334155 36px
+      );
+      border: 2px solid var(--code-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .s12-fg {
+      width: 76%;
+      height: 70%;
+      border-radius: 14px;
+      background: #D4A017;
+      color: #0B1120;
+      border: 3px solid #FEF08A;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: clamp(20px, 1.7vw, 30px);
+      transition: opacity 0.25s ease;
+    }
+
+    /* Slide 13: Carte de formation */
+    .s13-card {
+      width: clamp(270px, 28vw, 400px);
+      background: #0F172A;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: clamp(16px, 2vh, 26px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .s13-card:hover,
+    .s13-card:focus-within,
+    .s13-card.sim-focus {
+      transform: scale(1.05);
+      border-color: var(--gold);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+    }
+    .s13-card h3 {
+      margin: 0;
+      font-size: clamp(20px, 1.55vw, 28px);
+      color: var(--text-main);
+    }
+    .s13-card p {
+      margin: 0;
+      font-size: clamp(14px, 1.05vw, 19px);
+      color: var(--text-sec);
+      line-height: 1.4;
+    }
+    .s13-more {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 8px 16px;
+      background: var(--gold);
+      color: #0B1120;
+      font-weight: 700;
+      font-size: clamp(14px, 1.05vw, 19px);
+      border-radius: 8px;
+      text-decoration: none;
+      align-self: flex-start;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .s13-card:hover .s13-more,
+    .s13-card:focus-within .s13-more,
+    .s13-card.sim-focus .s13-more {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .s13-more:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    /* Slide 15: Button #1E2A4A -> #D4A017 */
+    .s15-btn {
+      padding: clamp(18px, 2.4vh, 28px) clamp(36px, 4vw, 64px);
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background-color: #1E2A4A;
+      color: #F8FAFC;
+      font-size: clamp(22px, 1.8vw, 32px);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
+    }
+    .s15-btn:hover, .s15-btn.sim-hover {
+      background-color: #D4A017;
+      color: #101827;
+    }
+    .s15-swatches {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1vw, 18px);
+    }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #0F172A;
+      border: 1px solid var(--code-border);
+    }
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Slide 16: Demo links */
+    .s16-demo-box {
+      padding: clamp(18px, 2.4vh, 30px) clamp(24px, 3vw, 44px);
+      background: #0F172A;
+      border: 1px solid var(--code-border);
+      border-radius: 14px;
+      display: flex;
+      gap: clamp(20px, 2.5vw, 42px);
+      align-items: center;
+    }
+    .s16-link {
+      position: relative;
+      color: #CBD5E1;
+      text-decoration: none;
+      font-size: clamp(20px, 1.6vw, 28px);
+      font-weight: 600;
+      padding: 8px 4px;
+      transition: color 0.3s ease;
+    }
+    .s16-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .s16-link:hover, .s16-link:focus-visible {
+      color: var(--gold);
+      outline: none;
+    }
+    .s16-link:hover::after, .s16-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    /* Slide 17 & 39: Performance comparison */
+    .perf-stack {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 1.8vh, 24px);
+    }
+    .perf-row {
+      background: #0F172A;
+      border: 1px solid var(--code-border);
+      border-radius: 12px;
+      padding: clamp(10px, 1.2vh, 16px) 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .perf-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(14px, 1.05vw, 19px);
+      font-weight: 700;
+    }
+    .perf-lane {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      overflow: hidden;
+    }
+    .perf-good-box {
+      width: 110px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--emerald);
+      color: #0B1120;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(13px, 0.95vw, 17px);
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+    .perf-good-box.go {
+      transform: translateX(70px) scale(1.1);
+      opacity: 0.75;
+    }
+    .perf-bad-box {
+      width: 110px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--coral);
+      color: #FFFFFF;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(13px, 0.95vw, 17px);
+      transition: width 0.6s ease, margin-left 0.6s ease;
+    }
+    .perf-bad-box.go {
+      width: 190px;
+      margin-left: 60px;
+    }
+    .perf-neighbor {
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #1E293B;
+      border: 1px dashed #64748B;
+      color: var(--text-sec);
+      font-size: clamp(13px, 0.95vw, 17px);
+      font-weight: 600;
+    }
+
+    /* Slide 18: Duration & sobriety */
+    .s18-card {
+      padding: clamp(18px, 2.2vh, 28px) clamp(28px, 3vw, 48px);
+      border-radius: 14px;
+      background: #1E3A8A;
+      border: 2px solid #38BDF8;
+      color: #F8FAFC;
+      font-size: clamp(20px, 1.55vw, 28px);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .s18-card:hover, .s18-card.go {
+      background: #D4A017;
+      color: #0B1120;
+      transform: translateY(-10px) scale(1.06);
+    }
+
+    /* Slide 19 & 40: Reduced motion */
+    .rm-box {
+      width: clamp(170px, 16vw, 240px);
+      height: clamp(100px, 12vh, 145px);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284C7, #38BDF8);
+      color: #0B1120;
+      font-weight: 800;
+      font-size: clamp(17px, 1.3vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    @keyframes rmFloat {
+      0%, 100% { transform: translateX(-60px) scale(1); }
+      50% { transform: translateX(60px) scale(1.08); }
+    }
+    .rm-box.animating {
+      animation: rmFloat 1.8s ease-in-out infinite;
+    }
+    .rm-box.reduced {
+      animation: none !important;
+      transition: none !important;
+      transform: none;
+    }
+
+    /* Slide 20: DevTools F12 Inspector */
+    .s20-preview {
+      width: clamp(170px, 16vw, 240px);
+      height: clamp(76px, 9vh, 110px);
+      border-radius: 12px;
+      background: #1E2A4A;
+      border: 2px solid #38BDF8;
+      color: #F8FAFC;
+      font-size: clamp(18px, 1.4vw, 24px);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .s20-preview:hover, .s20-preview.active {
+      background: #D4A017;
+      color: #0B1120;
+      transform: scale(1.1);
+    }
+    .s20-devtools {
+      width: 100%;
+      max-width: 600px;
+      background: #0B1120;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: clamp(13px, 0.95vw, 17px);
+    }
+    .s20-dt-bar {
+      background: #1E293B;
+      padding: 6px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-sec);
+      border-bottom: 1px solid #334155;
+    }
+    .f12-key {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 5px;
+      background: var(--gold);
+      color: #0B1120;
+      font-weight: 800;
+    }
+    .s20-dt-body {
+      padding: 10px 14px;
+      color: #CBD5E1;
+      line-height: 1.6;
+    }
+
+    /* Slide 21 & 22: Transition vs Keyframes */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(12px, 1.4vw, 22px);
+      width: 100%;
+      max-width: 720px;
+    }
+    .compare-card {
+      background: #0F172A;
+      border: 1px solid var(--code-border);
+      border-radius: 12px;
+      padding: clamp(12px, 1.4vh, 20px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .compare-box-trans {
+      width: 110px;
+      height: 76px;
+      border-radius: 10px;
+      background: #1E2A4A;
+      border: 2px solid #38BDF8;
+      color: #F8FAFC;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.4s ease, transform 0.4s ease;
+      cursor: pointer;
+    }
+    .compare-box-trans:hover, .compare-box-trans.go {
+      background: #D4A017;
+      color: #0B1120;
+      transform: scale(1.1);
+    }
+    @keyframes multiStage {
+      0%   { transform: translateX(-38px) scale(1);   background: #38BDF8; border-radius: 10px; }
+      33%  { transform: translateX(0px)   scale(1.12); background: #D4A017; border-radius: 50%; }
+      66%  { transform: translateX(38px)  scale(1);   background: #10B981; border-radius: 10px; }
+      100% { transform: translateX(-38px) scale(1);   background: #38BDF8; border-radius: 10px; }
+    }
+    .compare-box-anim {
+      width: 90px;
+      height: 76px;
+      color: #0B1120;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: multiStage 3s ease-in-out infinite;
+    }
+
+    /* Slide 23: @keyframes apparition */
+    @keyframes apparition {
+      from { opacity: 0; transform: translateY(34px) scale(0.92); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .s23-box {
+      padding: clamp(18px, 2.4vh, 30px) clamp(28px, 3.2vw, 48px);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #D4A017, #F59E0B);
+      color: #0B1120;
+      font-size: clamp(22px, 1.8vw, 32px);
+      font-weight: 800;
+      animation: apparition 1.2s ease forwards;
+    }
+
+    /* Slide 24: Keyframe rebond 0% 50% 100% */
+    @keyframes rebond {
+      0%   { transform: translateY(55px) scale(1, 0.9); background: #38BDF8; }
+      50%  { transform: translateY(-65px) scale(1.08, 1.08); background: #D4A017; }
+      100% { transform: translateY(55px) scale(1, 0.9); background: #38BDF8; }
+    }
+    .s24-arena {
+      height: clamp(160px, 22vh, 240px);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+    }
+    .s24-ball {
+      width: clamp(72px, 6.5vw, 96px);
+      height: clamp(72px, 6.5vw, 96px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0B1120;
+      font-weight: 800;
+      font-size: clamp(15px, 1.1vw, 20px);
+      animation: rebond 1.6s ease-in-out infinite;
+    }
+
+    /* Slide 25: from/to vs 0%/100% */
+    @keyframes slideFromTo {
+      from { transform: translateX(0); background: #38BDF8; }
+      to   { transform: translateX(var(--move-dist, 300px)); background: #D4A017; }
+    }
+    @keyframes slidePercent {
+      0%   { transform: translateX(0); background: #38BDF8; }
+      100% { transform: translateX(var(--move-dist, 300px)); background: #D4A017; }
+    }
+
+    /* Slide 26: CFPA Taoura logo load */
+    @keyframes logoEntree {
+      0%   { opacity: 0; transform: scale(0.72) translateY(24px); }
+      70%  { opacity: 1; transform: scale(1.04) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .s26-logo {
+      padding: clamp(18px, 2.2vh, 28px) clamp(26px, 3vw, 44px);
+      border-radius: 18px;
+      background: #0F172A;
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      animation: logoEntree 1s ease-out forwards;
+    }
+
+    /* Slide 27: 8 detailed properties */
+    @keyframes propDemo {
+      0%   { transform: translateX(-80px) scale(0.95); background: #38BDF8; }
+      100% { transform: translateX(80px)  scale(1.12); background: #D4A017; }
+    }
+    .s27-box {
+      width: clamp(130px, 12vw, 175px);
+      height: clamp(80px, 10vh, 115px);
+      border-radius: 14px;
+      color: #0B1120;
+      font-weight: 800;
+      font-size: clamp(16px, 1.25vw, 22px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Slide 28: Loop finite vs infinite */
+    @keyframes loopSlide {
+      0%   { transform: translateX(0); background: #38BDF8; }
+      50%  { transform: translateX(var(--move-dist, 240px)); background: #D4A017; }
+      100% { transform: translateX(0); background: #38BDF8; }
+    }
+
+    /* Slide 29: fill-mode */
+    @keyframes fillDemo {
+      0%   { transform: translateX(0); background: #38BDF8; color: #0B1120; }
+      100% { transform: translateX(var(--fill-dist, 210px)); background: #D4A017; color: #0B1120; }
+    }
+    .s29-rail {
+      position: relative;
+      height: clamp(42px, 5vh, 52px);
+      background: #0F172A;
+      border: 1px solid var(--code-border);
+      border-radius: 9px;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .s29-puck {
+      width: clamp(78px, 7vw, 104px);
+      height: clamp(32px, 3.8vh, 42px);
+      border-radius: 6px;
+      background: #475569;
+      color: #F8FAFC;
+      font-weight: 700;
+      font-size: clamp(12px, 0.9vw, 16px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Slide 30: Combined animations */
+    @keyframes comboMove {
+      0%, 100% { transform: translateX(-85px); }
+      50%      { transform: translateX(85px); }
+    }
+    @keyframes comboColorSpin {
+      0%   { background: #38BDF8; border-radius: 14px; }
+      50%  { background: #D4A017; border-radius: 50%; }
+      100% { background: #38BDF8; border-radius: 14px; }
+    }
+    .s30-target {
+      width: clamp(100px, 9.5vw, 140px);
+      height: clamp(100px, 9.5vw, 140px);
+      background: #38BDF8;
+      border-radius: 14px;
+      color: #0B1120;
+      font-weight: 800;
+      font-size: clamp(16px, 1.25vw, 22px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Slide 31: 8-frame Sprite with steps(8) */
+    @keyframes spriteRun {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-100%); }
+    }
+    .s31-viewport {
+      width: 144px;
+      height: 144px;
+      border: 3px solid var(--gold);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0F172A;
+      position: relative;
+    }
+    .s31-strip {
+      display: flex;
+      width: 1152px; /* 8 * 144px */
+      height: 144px;
+      animation: spriteRun 1.1s steps(8) infinite;
+    }
+    .s31-strip.paused {
+      animation-play-state: paused;
+    }
+    .s31-frame {
+      width: 144px;
+      height: 144px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .s31-mini-strip {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 540px;
+      background: #0F172A;
+      border: 1px solid var(--code-border);
+      padding: 6px;
+      border-radius: 10px;
+    }
+    .s31-mini-cell {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: #1E293B;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Slide 32: steps() vs linear */
+    @keyframes moveRight {
+      from { transform: translateX(0); }
+      to   { transform: translateX(var(--move-dist, 280px)); }
+    }
+
+    /* Slide 33: CSS Spinner */
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
+    .s33-spinner {
+      width: clamp(86px, 8.5vw, 128px);
+      height: clamp(86px, 8.5vw, 128px);
+      border: 10px solid #38BDF8;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spinLoader 1s linear infinite;
+    }
+    .s33-spinner.paused {
+      animation-play-state: paused;
+    }
+
+    /* Slide 34: Marquee banner */
+    @keyframes defilement {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .s34-banner {
+      width: 100%;
+      max-width: 680px;
+      overflow: hidden;
+      white-space: nowrap;
+      background: #0F172A;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px 0;
+      cursor: pointer;
+    }
+    .s34-text {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: clamp(22px, 1.9vw, 32px);
+      font-weight: 800;
+      color: var(--gold);
+      animation: defilement 7s linear infinite;
+    }
+    .s34-banner:hover .s34-text {
+      animation-play-state: paused;
+      color: var(--blue);
+    }
+    .s34-hover-hint {
+      font-size: clamp(14px, 1vw, 18px);
+      color: var(--text-sec);
+    }
+
+    /* Slide 35: overflow & white-space */
+    .s35-box {
+      width: clamp(260px, 28vw, 390px);
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: #0F172A;
+      border: 3px solid var(--blue);
+      color: var(--gold);
+      font-size: clamp(18px, 1.45vw, 25px);
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    /* Slide 36: Détourage checkerboard */
+    .checkerboard {
+      background-color: #1E293B;
+      background-image:
+        linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0px;
+    }
+    .s36-stage-frame {
+      padding: clamp(18px, 2.4vh, 30px) clamp(26px, 3vw, 44px);
+      border-radius: 16px;
+      border: 2px solid var(--code-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+    .s36-subject {
+      padding: 16px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Slide 37: clip-path */
+    .s37-card {
+      width: clamp(170px, 17vw, 240px);
+      height: clamp(170px, 17vw, 240px);
+      background: linear-gradient(135deg, #38BDF8 0%, #1E3A8A 48%, #D4A017 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: clamp(19px, 1.5vw, 26px);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      transition: clip-path 0.45s ease;
+    }
+
+    /* Slide 38: rgba() vs opacity */
+    .s38-backdrop {
+      width: 100%;
+      max-width: 720px;
+      padding: clamp(16px, 2vh, 26px);
+      border-radius: 14px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #1E293B,
+        #1E293B 16px,
+        #D4A017 16px,
+        #D4A017 32px
+      );
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .s38-card {
+      padding: clamp(16px, 2vh, 26px);
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .s38-card h4 {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(16px, 1.25vw, 22px);
+    }
+    .s38-card p {
+      margin: 0;
+      font-size: clamp(15px, 1.15vw, 20px);
+      font-weight: 700;
+    }
+
+    /* Slide 39: Performance keyframes */
+    @keyframes perfGoodMove {
+      0%, 100% { transform: translateX(0); }
+      50%      { transform: translateX(70px); }
+    }
+    @keyframes perfBadMove {
+      0%, 100% { width: 110px; margin-left: 0px; }
+      50%      { width: 185px; margin-left: 55px; }
+    }
+
+    /* Slide 41: Animation naming match */
+    @keyframes pulsation {
+      0%, 100% { transform: scale(1); background: #1E3A8A; border-color: #38BDF8; }
+      50%      { transform: scale(1.16); background: #D4A017; border-color: #FEF08A; color: #0B1120; }
+    }
+    .s41-box {
+      width: clamp(160px, 15vw, 220px);
+      height: clamp(100px, 11vh, 140px);
+      border-radius: 14px;
+      background: #1E3A8A;
+      border: 3px solid #38BDF8;
+      color: #F8FAFC;
+      font-weight: 800;
+      font-size: clamp(18px, 1.4vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation-duration: 1.4s;
+      animation-iteration-count: infinite;
+      animation-timing-function: ease-in-out;
+    }
+    .s41-status {
+      font-size: clamp(15px, 1.15vw, 20px);
+      font-weight: 700;
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--code-border);
+    }
+    .s41-status.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: var(--emerald);
+      color: #6EE7B7;
+    }
+    .s41-status.err {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: var(--coral);
+      color: #FDA4AF;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #slide-track {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="presentation-viewport" role="region" aria-label="Présentation interactive CSS MQ6">
+    <div id="slide-track"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const LESSON_3 = 'Leçon 3 : Transitions et transformations CSS';
+      const LESSON_4 = 'Leçon 4 : Animations avancées : @keyframes, boucles et détourage';
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      /* Single-pass Syntax Highlighters */
+      function highlightCSS(code) {
+        const tokenRe = /(\/\*[\s\S]*?\*\/)|(@[a-z-]+)|("[^"]*"|'[^']*')|(#[0-9a-fA-F]{3,8}\b)|(-?\d+(?:\.\d+)?(?:px|s|ms|deg|%|fr|rem|em)?\b)|([a-z-]+(?=\s*:))|([a-zA-Z-]+\()|(::?[a-z-]+|[.#][a-zA-Z0-9_-]+)|([{};:,()])/g;
+        let out = '';
+        let last = 0;
+        let m;
+        while ((m = tokenRe.exec(code)) !== null) {
+          if (m.index > last) out += escapeHtml(code.slice(last, m.index));
+          const [full, com, at, str, hex, num, prop, fn, sel, punc] = m;
+          if (com) out += '<span class="tok-com">' + escapeHtml(com) + '</span>';
+          else if (at) out += '<span class="tok-at">' + escapeHtml(at) + '</span>';
+          else if (str) out += '<span class="tok-str">' + escapeHtml(str) + '</span>';
+          else if (hex) out += '<span class="tok-val">' + escapeHtml(hex) + '</span>';
+          else if (num) out += '<span class="tok-val">' + escapeHtml(num) + '</span>';
+          else if (prop) out += '<span class="tok-prop">' + escapeHtml(prop) + '</span>';
+          else if (fn) out += '<span class="tok-fn">' + escapeHtml(fn.slice(0, -1)) + '</span><span class="tok-punc">(</span>';
+          else if (sel) out += '<span class="tok-sel">' + escapeHtml(sel) + '</span>';
+          else if (punc) out += '<span class="tok-punc">' + escapeHtml(punc) + '</span>';
+          else out += escapeHtml(full);
+          last = tokenRe.lastIndex;
+        }
+        if (last < code.length) out += escapeHtml(code.slice(last));
+        return out;
+      }
+
+      function highlightAttrs(attrStr) {
+        const attrRe = /([a-zA-Z0-9:-]+)(=)("[^"]*"|'[^']*')/g;
+        let out = '';
+        let last = 0;
+        let m;
+        while ((m = attrRe.exec(attrStr)) !== null) {
+          if (m.index > last) out += escapeHtml(attrStr.slice(last, m.index));
+          out += '<span class="tok-attr">' + escapeHtml(m[1]) + '</span>' +
+                 '<span class="tok-punc">=</span>' +
+                 '<span class="tok-str">' + escapeHtml(m[3]) + '</span>';
+          last = attrRe.lastIndex;
+        }
+        if (last < attrStr.length) out += escapeHtml(attrStr.slice(last));
+        return out;
+      }
+
+      function highlightHTML(code) {
+        const tagRe = /(<!--[\s\S]*?-->)|(<\/?)([a-zA-Z0-9-]+)([^>]*?)(\/?>)/g;
+        let out = '';
+        let last = 0;
+        let m;
+        while ((m = tagRe.exec(code)) !== null) {
+          if (m.index > last) out += escapeHtml(code.slice(last, m.index));
+          if (m[1]) {
+            out += '<span class="tok-com">' + escapeHtml(m[1]) + '</span>';
+          } else {
+            out += '<span class="tok-punc">' + escapeHtml(m[2]) + '</span>' +
+                   '<span class="tok-tag">' + escapeHtml(m[3]) + '</span>' +
+                   highlightAttrs(m[4]) +
+                   '<span class="tok-punc">' + escapeHtml(m[5]) + '</span>';
+          }
+          last = tagRe.lastIndex;
+        }
+        if (last < code.length) out += escapeHtml(code.slice(last));
+        return out;
+      }
+
+      function highlightJS(code) {
+        const jsRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`[^`]*`|"[^"]*"|'[^']*')|\b(const|let|var|function|return|if|else|true|false|document|window|event)\b|\b(\d+(?:\.\d+)?)\b/g;
+        let out = '';
+        let last = 0;
+        let m;
+        while ((m = jsRe.exec(code)) !== null) {
+          if (m.index > last) out += escapeHtml(code.slice(last, m.index));
+          const [full, com, str, kw, num] = m;
+          if (com) out += '<span class="tok-com">' + escapeHtml(com) + '</span>';
+          else if (str) out += '<span class="tok-str">' + escapeHtml(str) + '</span>';
+          else if (kw) out += '<span class="tok-kw">' + escapeHtml(kw) + '</span>';
+          else if (num) out += '<span class="tok-val">' + escapeHtml(num) + '</span>';
+          else out += escapeHtml(full);
+          last = jsRe.lastIndex;
+        }
+        if (last < code.length) out += escapeHtml(code.slice(last));
+        return out;
+      }
+
+      function renderCodeLines(rawCode, lang) {
+        const highlighted = lang === 'html'
+          ? highlightHTML(rawCode)
+          : lang === 'js'
+          ? highlightJS(rawCode)
+          : highlightCSS(rawCode);
+        const lines = highlighted.split('\n');
+        return lines.map((line, i) =>
+          `<div class="code-line"><span class="line-num">${i + 1}</span><span class="line-text">${line || ' '}</span></div>`
+        ).join('');
+      }
+
+      /* =====================================================================
+         ALL 41 EDUCATIONAL SLIDES DEFINITION
+         ===================================================================== */
+      const slides = [
+        /* 1. Animation CSS */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Animation CSS',
+          titleAr: 'الرسوم المتحركة في CSS',
+          explainAr: 'التحريك في <code>CSS</code> هو تغيير بصري تدريجي لخصائص العنصر (مثل اللون أو الحجم أو الموضع) من حالة إلى أخرى لإضفاء حيوية ووضوح على الواجهة.',
+          state: { active: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s1-card" id="s1-card" tabindex="0" role="button" aria-label="Carte animée">
+              <span>CSS Animation</span>
+              <span class="demo-sublabel" style="color:#E2E8F0">Survolez ou cliquez</span>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s1-toggle">Déclencher le changement</button>
+          `,
+          code: (st) => ({
+            html: `<div class="carte${st.active ? ' active' : ''}">CSS Animation</div>`,
+            css: `.carte {\n  background: #1E3A8A;\n  border: 2px solid #38BDF8;\n  border-radius: 18px;\n  transform: scale(1) rotate(0deg);\n  transition: all 0.6s ease;\n}\n\n.carte:hover,\n.carte.active {\n  background: #D4A017;\n  border-radius: 36px;\n  transform: scale(1.12) rotate(4deg);\n}`,
+            js: `const carte = document.querySelector('.carte');\ncarte.addEventListener('click', () => {\n  carte.classList.toggle('active');\n});`
+          }),
+          mount: (root, st, sync) => {
+            const card = root.querySelector('#s1-card');
+            const btn = root.querySelector('#s1-toggle');
+            const toggle = () => {
+              st.active = !st.active;
+              card.classList.toggle('active', st.active);
+              sync();
+            };
+            card.addEventListener('click', toggle);
+            btn.addEventListener('click', toggle);
+          }
+        },
+
+        /* 2. État initial et état final */
+        {
+          lesson: LESSON_3,
+          titleFr: 'État initial et état final',
+          titleAr: 'الحالة الابتدائية والحالة النهائية',
+          explainAr: 'تعتمد كل حركة انتقالية على نقطتين: <code>الحالة الابتدائية</code> قبل التفاعل، و<code>الحالة النهائية</code> التي يصل إليها العنصر بعد تطبيق التأثير.',
+          state: { isFinal: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s2-wrap">
+              <div class="s2-marker">
+                <div class="s2-ghost init">État initial</div>
+                <span class="demo-sublabel">12px · #1E3A8A</span>
+              </div>
+              <span style="font-size:28px;color:var(--text-muted)">→</span>
+              <div class="s2-live" id="s2-live">Élément<br>en direct</div>
+              <span style="font-size:28px;color:var(--text-muted)">→</span>
+              <div class="s2-marker">
+                <div class="s2-ghost final">État final</div>
+                <span class="demo-sublabel">50% · #D4A017</span>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn active-opt" id="s2-init">État initial</button>
+            <button type="button" class="ctrl-btn primary" id="s2-final">État final</button>
+          `,
+          code: (st) => ({
+            html: `<div class="boite${st.isFinal ? ' final' : ''}">Élément en direct</div>`,
+            css: `/* État initial */\n.boite {\n  background-color: #1E3A8A;\n  border-radius: 14px;\n  transform: scale(1);\n  transition: all 0.7s ease;\n}\n\n/* État final (${st.isFinal ? 'ACTIF' : 'inactif'}) */\n.boite.final {\n  background-color: #D4A017;\n  border-radius: 50%;\n  transform: scale(1.15);\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s2-live');
+            const bInit = root.querySelector('#s2-init');
+            const bFinal = root.querySelector('#s2-final');
+            const set = (val) => {
+              st.isFinal = val;
+              box.classList.toggle('is-final', val);
+              bInit.classList.toggle('active-opt', !val);
+              bFinal.classList.toggle('active-opt', val);
+              sync();
+            };
+            bInit.addEventListener('click', () => set(false));
+            bFinal.addEventListener('click', () => set(true));
+          }
+        },
+
+        /* 3. Interpolation */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Interpolation',
+          titleAr: 'الاستيفاء التدريجي <bdi dir="ltr">(Interpolation)</bdi>',
+          explainAr: 'يقوم المتصفح تلقائياً بحساب القيم الوسيطة بين البداية والنهاية خلال المدة الزمنية لإنتاج حركة متصلة بدلاً من القفز المفاجئ.',
+          state: { moved: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="track-list">
+              <div class="track-row">
+                <span class="track-name">Sans transition</span>
+                <div class="track-rail" id="s3-rail-a">
+                  <div class="track-puck" id="s3-puck-a" style="background:#F43F5E;color:#FFF">Saut</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <span class="track-name">Interpolation</span>
+                <div class="track-rail" id="s3-rail-b">
+                  <div class="track-puck" id="s3-puck-b" style="transition:transform 1.2s linear;background:#10B981">Fluide</div>
+                </div>
+              </div>
+            </div>
+            <div class="demo-sublabel" id="s3-readout">Valeurs intermédiaires : 0px → 100px → 200px → 320px</div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s3-run">Lancer la comparaison</button>
+          `,
+          code: () => ({
+            html: `<div class="puck sans-transition">Saut</div>\n<div class="puck avec-interpolation">Fluide</div>`,
+            css: `/* Changement brusque : aucune valeur intermédiaire */\n.sans-transition {\n  transition: none;\n}\n\n/* Interpolation sur 1.2s */\n.avec-interpolation {\n  transition: transform 1.2s linear;\n}\n\n.move {\n  transform: translateX(320px);\n}`
+          }),
+          mount: (root, st) => {
+            const pa = root.querySelector('#s3-puck-a');
+            const pb = root.querySelector('#s3-puck-b');
+            const rail = root.querySelector('#s3-rail-b');
+            const btn = root.querySelector('#s3-run');
+            btn.addEventListener('click', () => {
+              st.moved = !st.moved;
+              const dist = Math.max(180, rail.clientWidth - 65);
+              const x = st.moved ? dist : 0;
+              pa.style.transform = `translateX(${x}px)`;
+              pb.style.transform = `translateX(${x}px)`;
+            });
+          }
+        },
+
+        /* 4. Transition */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Transition',
+          titleAr: 'الانتقال التدريجي <bdi dir="ltr">(Transition)</bdi>',
+          explainAr: 'تحول خاصية <code>transition</code> تغيّر مظهر العنصر من تغيير فوري جاف إلى انتقال بصري ناعم يسهل على العين تتبعه.',
+          state: { enabled: true, toggled: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <button type="button" class="s4-btn has-trans" id="s4-btn">Survolez ou cliquez ici</button>
+            <span class="demo-label" id="s4-status">Transition activée : 0.5s ease</span>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn active-opt" id="s4-toggle-trans">transition : ON</button>
+            <button type="button" class="ctrl-btn primary" id="s4-trigger">Basculer l'état</button>
+          `,
+          code: (st) => ({
+            html: `<button class="bouton">Survolez ou cliquez ici</button>`,
+            css: `.bouton {\n  background-color: #1E2A4A;\n  color: #F8FAFC;\n  transform: scale(1);\n  transition: ${st.enabled ? 'all 0.5s ease' : 'none'};\n}\n\n.bouton:hover {\n  background-color: #D4A017;\n  color: #0B1120;\n  transform: scale(1.1) translateY(-6px);\n}`
+          }),
+          mount: (root, st, sync) => {
+            const target = root.querySelector('#s4-btn');
+            const status = root.querySelector('#s4-status');
+            const toggleTrans = root.querySelector('#s4-toggle-trans');
+            const trigger = root.querySelector('#s4-trigger');
+            toggleTrans.addEventListener('click', () => {
+              st.enabled = !st.enabled;
+              target.classList.toggle('has-trans', st.enabled);
+              toggleTrans.classList.toggle('active-opt', st.enabled);
+              toggleTrans.textContent = st.enabled ? 'transition : ON' : 'transition : OFF';
+              status.textContent = st.enabled ? 'Transition activée : 0.5s ease' : 'Transition désactivée (brusque)';
+              sync();
+            });
+            const flip = () => {
+              st.toggled = !st.toggled;
+              target.classList.toggle('toggled', st.toggled);
+            };
+            target.addEventListener('click', flip);
+            trigger.addEventListener('click', flip);
+          }
+        },
+
+        /* 5. Propriétés de transition */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Propriétés de transition',
+          titleAr: 'خصائص الانتقال الأربع',
+          explainAr: 'نضبط الانتقال عبر 4 خصائص: الخاصية المستهدفة <code>property</code>، المدة <code>duration</code>، التوقيت <code>timing-function</code>، والتأخير <code>delay</code>.',
+          state: { prop: 'all', dur: '0.8', timing: 'ease', delay: '0.2', active: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s5-box" id="s5-box" style="transition-property:all;transition-duration:0.8s;transition-timing-function:ease;transition-delay:0.2s;">
+              Boîte Interactive
+            </div>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">property
+              <select id="s5-prop">
+                <option value="all">all</option>
+                <option value="transform">transform</option>
+                <option value="background-color">background-color</option>
+              </select>
+            </label>
+            <label class="ctrl-group">duration
+              <input type="range" class="ctrl-range" id="s5-dur" min="0.2" max="2.0" step="0.1" value="0.8">
+              <span class="ctrl-val" id="s5-dur-v">0.8s</span>
+            </label>
+            <label class="ctrl-group">timing
+              <select id="s5-timing">
+                <option value="ease">ease</option>
+                <option value="linear">linear</option>
+                <option value="ease-in-out">ease-in-out</option>
+              </select>
+            </label>
+            <label class="ctrl-group">delay
+              <input type="range" class="ctrl-range" id="s5-delay" min="0" max="1.0" step="0.1" value="0.2">
+              <span class="ctrl-val" id="s5-delay-v">0.2s</span>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s5-go">Tester</button>
+          `,
+          code: (st) => ({
+            html: `<div class="boite">Boîte Interactive</div>`,
+            css: `.boite {\n  transition-property: ${st.prop};\n  transition-duration: ${st.dur}s;\n  transition-timing-function: ${st.timing};\n  transition-delay: ${st.delay}s;\n}\n\n.boite:hover {\n  background-color: #D4A017;\n  transform: translateX(70px) scale(1.12);\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s5-box');
+            const p = root.querySelector('#s5-prop');
+            const d = root.querySelector('#s5-dur');
+            const t = root.querySelector('#s5-timing');
+            const dl = root.querySelector('#s5-delay');
+            const dv = root.querySelector('#s5-dur-v');
+            const dlv = root.querySelector('#s5-delay-v');
+            const go = root.querySelector('#s5-go');
+            const apply = () => {
+              st.prop = p.value;
+              st.dur = d.value;
+              st.timing = t.value;
+              st.delay = dl.value;
+              dv.textContent = st.dur + 's';
+              dlv.textContent = st.delay + 's';
+              box.style.transitionProperty = st.prop;
+              box.style.transitionDuration = st.dur + 's';
+              box.style.transitionTimingFunction = st.timing;
+              box.style.transitionDelay = st.delay + 's';
+              sync();
+            };
+            [p, d, t, dl].forEach(el => el.addEventListener('input', apply));
+            go.addEventListener('click', () => {
+              st.active = !st.active;
+              box.classList.toggle('active', st.active);
+            });
+          }
+        },
+
+        /* 6. Écriture abrégée de transition */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Écriture abrégée de transition',
+          titleAr: 'الكتابة المختصرة لخاصية transition',
+          explainAr: 'يمكن جمع خصائص الانتقال الأربع في سطر واحد، كما يمكن فصل عدة انتقالات بفاصلة لإعطاء كل خاصية توقيتها الخاص.',
+          state: { durBg: '0.3', durTr: '1.0', delayTr: '0.2', active: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s5-box" id="s6-box" style="transition: background-color 0.3s ease, transform 1s ease 0.2s, border-radius 0.6s ease;">
+              Multi-propriétés
+            </div>
+            <span class="demo-sublabel">Couleur rapide (0.3s) · Mouvement retardé (+0.2s)</span>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Couleur
+              <input type="range" class="ctrl-range" id="s6-bg" min="0.2" max="1.5" step="0.1" value="0.3">
+              <span class="ctrl-val" id="s6-bg-v">0.3s</span>
+            </label>
+            <label class="ctrl-group">Transform
+              <input type="range" class="ctrl-range" id="s6-tr" min="0.3" max="2.0" step="0.1" value="1.0">
+              <span class="ctrl-val" id="s6-tr-v">1.0s</span>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s6-go">Basculer</button>
+          `,
+          code: (st) => ({
+            html: `<div class="carte">Multi-propriétés</div>`,
+            css: `.carte {\n  background-color: #0284C7;\n  border-radius: 14px;\n  /* propriété | durée | fonction | délai */\n  transition:\n    background-color ${st.durBg}s ease,\n    transform ${st.durTr}s ease ${st.delayTr}s,\n    border-radius 0.6s ease;\n}\n\n.carte:hover {\n  background-color: #D4A017;\n  transform: translateX(70px) scale(1.12);\n  border-radius: 40px;\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s6-box');
+            const bg = root.querySelector('#s6-bg');
+            const tr = root.querySelector('#s6-tr');
+            const bgv = root.querySelector('#s6-bg-v');
+            const trv = root.querySelector('#s6-tr-v');
+            const go = root.querySelector('#s6-go');
+            const apply = () => {
+              st.durBg = bg.value;
+              st.durTr = Number(tr.value).toFixed(1);
+              bgv.textContent = st.durBg + 's';
+              trv.textContent = st.durTr + 's';
+              box.style.transition = `background-color ${st.durBg}s ease, transform ${st.durTr}s ease ${st.delayTr}s, border-radius 0.6s ease`;
+              sync();
+            };
+            bg.addEventListener('input', apply);
+            tr.addEventListener('input', apply);
+            go.addEventListener('click', () => {
+              st.active = !st.active;
+              box.classList.toggle('active', st.active);
+            });
+          }
+        },
+
+        /* 7. Fonctions de temporisation */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Fonctions de temporisation',
+          titleAr: 'دوال التوقيت والسرعة',
+          explainAr: 'تحدد <code>transition-timing-function</code> منحنى تسارع الحركة وتباطؤها: ثابتة <code>linear</code> أو متدرجة مثل <code>ease</code> و<code>ease-in</code>.',
+          state: { dur: '1.8', moved: false },
+          defaultTab: 'css',
+          demoHtml: () => {
+            const funcs = [
+              { name: 'linear', color: '#38BDF8' },
+              { name: 'ease', color: '#D4A017' },
+              { name: 'ease-in', color: '#F43F5E' },
+              { name: 'ease-out', color: '#10B981' },
+              { name: 'ease-in-out', color: '#A78BFA' }
+            ];
+            return `<div class="track-list" id="s7-list">
+              ${funcs.map(f => `
+                <div class="track-row">
+                  <span class="track-name">${f.name}</span>
+                  <div class="track-rail">
+                    <div class="track-puck s7-puck" data-tf="${f.name}" style="background:${f.color};transition:transform 1.8s ${f.name}">●</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`;
+          },
+          controlsHtml: () => `
+            <label class="ctrl-group">Durée
+              <input type="range" class="ctrl-range" id="s7-dur" min="0.8" max="3.0" step="0.2" value="1.8">
+              <span class="ctrl-val" id="s7-dur-v">1.8s</span>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s7-race">Lancer la course</button>
+          `,
+          code: (st) => ({
+            html: `<div class="piste linear"></div>\n<div class="piste ease"></div>\n<div class="piste ease-in"></div>\n<div class="piste ease-out"></div>\n<div class="piste ease-in-out"></div>`,
+            css: `.piste {\n  transition-property: transform;\n  transition-duration: ${st.dur}s;\n}\n.linear      { transition-timing-function: linear; }\n.ease        { transition-timing-function: ease; }\n.ease-in     { transition-timing-function: ease-in; }\n.ease-out    { transition-timing-function: ease-out; }\n.ease-in-out { transition-timing-function: ease-in-out; }`
+          }),
+          mount: (root, st, sync) => {
+            const dur = root.querySelector('#s7-dur');
+            const dv = root.querySelector('#s7-dur-v');
+            const btn = root.querySelector('#s7-race');
+            const pucks = root.querySelectorAll('.s7-puck');
+            const rail = root.querySelector('.track-rail');
+            dur.addEventListener('input', () => {
+              st.dur = Number(dur.value).toFixed(1);
+              dv.textContent = st.dur + 's';
+              pucks.forEach(p => {
+                p.style.transition = `transform ${st.dur}s ${p.dataset.tf}`;
+              });
+              sync();
+            });
+            btn.addEventListener('click', () => {
+              st.moved = !st.moved;
+              const dist = Math.max(180, rail.clientWidth - 65);
+              pucks.forEach(p => {
+                p.style.transform = `translateX(${st.moved ? dist : 0}px)`;
+              });
+            });
+          }
+        },
+
+        /* 8. Déclencheurs d'une transition */
+        {
+          lesson: LESSON_3,
+          titleFr: "Déclencheurs d'une transition",
+          titleAr: 'محفزات الانتقال <bdi dir="ltr">(:hover / :focus / :active)</bdi>',
+          explainAr: 'تحتاج <code>transition</code> إلى محفز لتبدأ: مرور الفأرة <code>:hover</code>، أو التركيز بلوحة المفاتيح <code>:focus</code>، أو الضغط المستمر <code>:active</code>.',
+          state: { focusOn: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s8-zone">
+              <button type="button" class="s8-btn" id="s8-btn">Passez la souris / Tab / Cliquez</button>
+              <div class="s8-toast" id="s8-toast">Cursor just hovered!</div>
+              <div class="s8-states">
+                <span class="s8-state-item" id="s8-st-hover">:hover</span>
+                <span class="s8-state-item" id="s8-st-focus">:focus</span>
+                <span class="s8-state-item" id="s8-st-active">:active</span>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn" id="s8-focus-btn">Donner le focus clavier</button>
+          `,
+          code: () => ({
+            html: `<button class="btn">Passez la souris / Tab / Cliquez</button>\n<div class="toast">Cursor just hovered!</div>`,
+            css: `.btn {\n  background: #1E2A4A;\n  transition: background-color 0.35s ease, transform 0.2s ease;\n}\n.btn:hover {\n  background: #D4A017;\n  color: #0B1120;\n}\n.btn:focus {\n  outline: 4px solid #38BDF8;\n  outline-offset: 6px;\n}\n.btn:active {\n  transform: scale(0.93);\n}\n\n.toast {\n  opacity: 0;\n  transition: opacity 0.25s ease, transform 0.25s ease;\n}\n.btn:hover + .toast {\n  opacity: 1;\n  transform: translateY(0);\n}`
+          }),
+          mount: (root) => {
+            const btn = root.querySelector('#s8-btn');
+            const fBtn = root.querySelector('#s8-focus-btn');
+            const sh = root.querySelector('#s8-st-hover');
+            const sf = root.querySelector('#s8-st-focus');
+            const sa = root.querySelector('#s8-st-active');
+            btn.addEventListener('mouseenter', () => sh.classList.add('on'));
+            btn.addEventListener('mouseleave', () => sh.classList.remove('on'));
+            btn.addEventListener('focus', () => sf.classList.add('on'));
+            btn.addEventListener('blur', () => sf.classList.remove('on'));
+            btn.addEventListener('mousedown', () => sa.classList.add('on'));
+            window.addEventListener('mouseup', () => sa.classList.remove('on'));
+            fBtn.addEventListener('click', () => btn.focus());
+          }
+        },
+
+        /* 9. Où placer la transition ? */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Où placer la transition ?',
+          titleAr: 'أين نضع خاصية transition ؟',
+          explainAr: 'توضع <code>transition</code> في المحدد العادي للعنصر لتعمل بسلاسة عند الدخول والخروج، وليس داخل <code>:hover</code> حيث ينقطع التأثير عند المغادرة.',
+          state: {},
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s9-pair">
+              <div class="s9-card">
+                <span class="demo-label" style="color:var(--emerald)">✓ Sélecteur normal</span>
+                <div class="s9-box s9-good">Survolez-moi</div>
+                <span class="demo-sublabel">Entrée fluide ET sortie fluide</span>
+              </div>
+              <div class="s9-card">
+                <span class="demo-label" style="color:var(--coral)">✕ Dans :hover uniquement</span>
+                <div class="s9-box s9-bad">Survolez-moi</div>
+                <span class="demo-sublabel">Entrée fluide, sortie brusque !</span>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `<span class="demo-sublabel">Passez et retirez la souris sur chaque boîte pour comparer</span>`,
+          code: () => ({
+            html: `<div class="boite-correcte">Survolez-moi</div>\n<div class="boite-erreur">Survolez-moi</div>`,
+            css: `/* ✓ CORRECT : dans le sélecteur normal */\n.boite-correcte {\n  transition: transform 0.6s ease, background-color 0.6s ease;\n}\n.boite-correcte:hover {\n  transform: scale(1.12);\n  background-color: #10B981;\n}\n\n/* ✕ ERREUR : uniquement dans :hover */\n.boite-erreur:hover {\n  transition: transform 0.6s ease, background-color 0.6s ease;\n  transform: scale(1.12);\n  background-color: #F43F5E;\n}`
+          })
+        },
+
+        /* 10. Transformation (transform) */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Transformation (transform)',
+          titleAr: 'التحويل الهندسي <bdi dir="ltr">(transform)</bdi>',
+          explainAr: 'تُعدّل خاصية <code>transform</code> موضع العنصر أو حجمه أو دورانه بصرياً دون إزاحة العناصر المجاورة أو تغيير تدفق الصفحة.',
+          state: { active: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s10-row">
+              <div class="s10-item">Élément 1<br><span class="demo-sublabel">Fixe</span></div>
+              <div class="s10-mid-slot">
+                <div class="s10-target" id="s10-target">Élément 2</div>
+              </div>
+              <div class="s10-item">Élément 3<br><span class="demo-sublabel">Fixe</span></div>
+            </div>
+            <span class="demo-sublabel">Le cadre pointillé montre la place d'origine préservée</span>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s10-toggle">Appliquer transform</button>
+          `,
+          code: (st) => ({
+            html: `<div class="ligne">\n  <div class="bloc">Élément 1</div>\n  <div class="bloc cible${st.active ? ' trans' : ''}">Élément 2</div>\n  <div class="bloc">Élément 3</div>\n</div>`,
+            css: `.cible {\n  transition: transform 0.5s ease;\n  transform: ${st.active ? 'translateY(-28px) scale(1.22) rotate(8deg)' : 'none'};\n}\n/* Élément 1 et Élément 3 ne bougent pas */`
+          }),
+          mount: (root, st, sync) => {
+            const t = root.querySelector('#s10-target');
+            const btn = root.querySelector('#s10-toggle');
+            btn.addEventListener('click', () => {
+              st.active = !st.active;
+              t.style.transform = st.active ? 'translateY(-28px) scale(1.22) rotate(8deg)' : 'none';
+              sync();
+            });
+          }
+        },
+
+        /* 11. Fonctions de transformation */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Fonctions de transformation',
+          titleAr: 'دوال التحويل الأساسية',
+          explainAr: 'أهم دوال <code>transform</code> هي: <code>translate()</code> للإزاحة، <code>scale()</code> لتغيير الحجم، و<code>rotate()</code> للدوران بالدرجات.',
+          state: { tx: 0, sc: 1, rot: 0 },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s11-box" id="s11-box">Transform</div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn" id="s11-q-tx">translateX()</button>
+            <button type="button" class="ctrl-btn" id="s11-q-sc">scale()</button>
+            <button type="button" class="ctrl-btn" id="s11-q-rot">rotate()</button>
+            <label class="ctrl-group">translateX
+              <input type="range" class="ctrl-range" id="s11-tx" min="-120" max="120" step="10" value="0">
+              <span class="ctrl-val" id="s11-tx-v">0px</span>
+            </label>
+            <label class="ctrl-group">scale
+              <input type="range" class="ctrl-range" id="s11-sc" min="0.5" max="1.6" step="0.1" value="1">
+              <span class="ctrl-val" id="s11-sc-v">1.0</span>
+            </label>
+            <label class="ctrl-group">rotate
+              <input type="range" class="ctrl-range" id="s11-rot" min="-180" max="180" step="15" value="0">
+              <span class="ctrl-val" id="s11-rot-v">0deg</span>
+            </label>
+            <button type="button" class="ctrl-btn" id="s11-reset">Réinitialiser</button>
+          `,
+          code: (st) => ({
+            html: `<div class="boite">Transform</div>`,
+            css: `.boite {\n  transition: transform 0.35s ease;\n  transform: translateX(${st.tx}px) scale(${st.sc}) rotate(${st.rot}deg);\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s11-box');
+            const tx = root.querySelector('#s11-tx');
+            const sc = root.querySelector('#s11-sc');
+            const rot = root.querySelector('#s11-rot');
+            const txv = root.querySelector('#s11-tx-v');
+            const scv = root.querySelector('#s11-sc-v');
+            const rotv = root.querySelector('#s11-rot-v');
+            const reset = root.querySelector('#s11-reset');
+            const apply = () => {
+              st.tx = tx.value;
+              st.sc = Number(sc.value).toFixed(1);
+              st.rot = rot.value;
+              txv.textContent = st.tx + 'px';
+              scv.textContent = st.sc;
+              rotv.textContent = st.rot + 'deg';
+              box.style.transform = `translateX(${st.tx}px) scale(${st.sc}) rotate(${st.rot}deg)`;
+              sync();
+            };
+            [tx, sc, rot].forEach(el => el.addEventListener('input', apply));
+            root.querySelector('#s11-q-tx').addEventListener('click', () => {
+              tx.value = 90; sc.value = 1; rot.value = 0; apply();
+            });
+            root.querySelector('#s11-q-sc').addEventListener('click', () => {
+              tx.value = 0; sc.value = 1.4; rot.value = 0; apply();
+            });
+            root.querySelector('#s11-q-rot').addEventListener('click', () => {
+              tx.value = 0; sc.value = 1; rot.value = 45; apply();
+            });
+            reset.addEventListener('click', () => {
+              tx.value = 0; sc.value = 1; rot.value = 0;
+              apply();
+            });
+          }
+        },
+
+        /* 12. Opacité */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Opacité',
+          titleAr: 'الشفافية <bdi dir="ltr">(opacity)</bdi>',
+          explainAr: 'تتحكم خاصية <code>opacity</code> في درجة ظهور العنصر بين <code>0</code> (شفاف ومخفي تماماً) و<code>1</code> (ظاهر ومعتم بالكامل).',
+          state: { op: '0.65' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s12-backdrop">
+              <div class="s12-fg" id="s12-fg" style="opacity:0.65">opacity: 0.65</div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">opacity
+              <input type="range" class="ctrl-range" id="s12-op" min="0" max="1" step="0.05" value="0.65">
+              <span class="ctrl-val" id="s12-op-v">0.65</span>
+            </label>
+            <button type="button" class="ctrl-btn" data-op="0">0 (Invisible)</button>
+            <button type="button" class="ctrl-btn" data-op="0.5">0.5</button>
+            <button type="button" class="ctrl-btn" data-op="1">1 (Opaque)</button>
+          `,
+          code: (st) => ({
+            html: `<div class="arriere-plan">\n  <div class="element">opacity: ${st.op}</div>\n</div>`,
+            css: `.element {\n  background-color: #D4A017;\n  opacity: ${st.op};\n  transition: opacity 0.25s ease;\n}`
+          }),
+          mount: (root, st, sync) => {
+            const fg = root.querySelector('#s12-fg');
+            const slider = root.querySelector('#s12-op');
+            const val = root.querySelector('#s12-op-v');
+            const setOp = (v) => {
+              st.op = Number(v).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+              slider.value = v;
+              val.textContent = st.op;
+              fg.style.opacity = st.op;
+              fg.textContent = `opacity: ${st.op}`;
+              sync();
+            };
+            slider.addEventListener('input', () => setOp(slider.value));
+            root.querySelectorAll('[data-op]').forEach(b => {
+              b.addEventListener('click', () => setOp(b.dataset.op));
+            });
+          }
+        },
+
+        /* 13. Exemple : carte de formation */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Exemple : carte de formation',
+          titleAr: 'مثال تطبيقي: بطاقة تكوين',
+          explainAr: 'تجمع بطاقة التكوين بين تكبير لطيف عند التمرير وإظهار رابط "En savoir plus"، مع دعم الوصول بلوحة المفاتيح عبر <code>:focus-within</code>.',
+          state: { simFocus: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <article class="s13-card" id="s13-card">
+              <h3>Développement Web</h3>
+              <p>Formation qualifiante au CFPA Taoura : HTML5, CSS3 et interactivité moderne.</p>
+              <a href="#en-savoir-plus" class="s13-more" id="s13-more">En savoir plus →</a>
+            </article>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s13-sim">Simuler :focus-within</button>
+          `,
+          code: () => ({
+            html: `<article class="carte-formation">\n  <h3>Développement Web</h3>\n  <p>Formation qualifiante au CFPA Taoura.</p>\n  <a href="#details" class="lien-details">En savoir plus →</a>\n</article>`,
+            css: `.carte-formation {\n  transition: transform 0.35s ease, border-color 0.35s ease;\n}\n.carte-formation:hover,\n.carte-formation:focus-within {\n  transform: scale(1.05);\n  border-color: #D4A017;\n}\n.lien-details {\n  opacity: 0;\n  transform: translateY(10px);\n  transition: opacity 0.3s ease, transform 0.3s ease;\n}\n.carte-formation:hover .lien-details,\n.carte-formation:focus-within .lien-details {\n  opacity: 1;\n  transform: translateY(0);\n}`
+          }),
+          mount: (root, st) => {
+            const card = root.querySelector('#s13-card');
+            const more = root.querySelector('#s13-more');
+            const sim = root.querySelector('#s13-sim');
+            more.addEventListener('click', (e) => e.preventDefault());
+            sim.addEventListener('click', () => {
+              st.simFocus = !st.simFocus;
+              card.classList.toggle('sim-focus', st.simFocus);
+              if (st.simFocus) more.focus();
+            });
+          }
+        },
+
+        /* 14. Trajectoire linéaire */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Trajectoire linéaire',
+          titleAr: 'المسار الخطي المستقيم',
+          explainAr: 'تتحرك القطعة على خط أفقي مستقيم بسرعة منتظمة تماماً باستخدام <code>translateX()</code> ودالة التوقيت <code>linear</code>.',
+          state: { dur: '1.5', moved: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="track-list">
+              <div class="track-row" style="grid-template-columns:1fr">
+                <div class="track-rail" id="s14-rail" style="height:64px">
+                  <div class="track-puck" id="s14-puck" style="width:90px;height:50px;background:var(--gold);transition:transform 1.5s linear">translateX</div>
+                </div>
+              </div>
+            </div>
+            <span class="demo-sublabel">0px ——————— trajectoire rectiligne ——————— 320px</span>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Durée
+              <input type="range" class="ctrl-range" id="s14-dur" min="0.5" max="3.0" step="0.1" value="1.5">
+              <span class="ctrl-val" id="s14-dur-v">1.5s</span>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s14-go">Déplacer / Revenir</button>
+          `,
+          code: (st) => ({
+            html: `<div class="navette${st.moved ? ' arrivee' : ''}">translateX</div>`,
+            css: `.navette {\n  transform: translateX(0);\n  transition: transform ${st.dur}s linear;\n}\n\n.navette.arrivee {\n  transform: translateX(320px);\n}`
+          }),
+          mount: (root, st, sync) => {
+            const rail = root.querySelector('#s14-rail');
+            const puck = root.querySelector('#s14-puck');
+            const dur = root.querySelector('#s14-dur');
+            const dv = root.querySelector('#s14-dur-v');
+            const go = root.querySelector('#s14-go');
+            dur.addEventListener('input', () => {
+              st.dur = Number(dur.value).toFixed(1);
+              dv.textContent = st.dur + 's';
+              puck.style.transition = `transform ${st.dur}s linear`;
+              sync();
+            });
+            go.addEventListener('click', () => {
+              st.moved = !st.moved;
+              const dist = Math.max(200, rail.clientWidth - 104);
+              puck.style.transform = `translateX(${st.moved ? dist : 0}px)`;
+              sync();
+            });
+          }
+        },
+
+        /* 15. Animation d'un bouton */
+        {
+          lesson: LESSON_3,
+          titleFr: "Animation d'un bouton",
+          titleAr: 'تحريك زر تفاعلي',
+          explainAr: 'مثال تطبيقي لتحويل لون الزر بسلاسة عند تمرير الفأرة من الأزرق الداكن <code>#1E2A4A</code> إلى الذهبي <code>#D4A017</code> خلال <code>0.3s</code>.',
+          state: { dur: '0.3', hoverSim: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <button type="button" class="s15-btn" id="s15-btn">S'inscrire maintenant</button>
+            <div class="s15-swatches">
+              <span class="swatch"><span class="swatch-dot" style="background:#1E2A4A"></span>Initial : #1E2A4A</span>
+              <span class="swatch"><span class="swatch-dot" style="background:#D4A017"></span>Survol : #D4A017</span>
+            </div>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Durée
+              <input type="range" class="ctrl-range" id="s15-dur" min="0.1" max="1.5" step="0.1" value="0.3">
+              <span class="ctrl-val" id="s15-dur-v">0.3s</span>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s15-sim">Simuler :hover</button>
+          `,
+          code: (st) => ({
+            html: `<button class="btn-cfpa">S'inscrire maintenant</button>`,
+            css: `.btn-cfpa {\n  background-color: #1E2A4A;\n  color: #F8FAFC;\n  transition: background-color ${st.dur}s ease, color ${st.dur}s ease;\n}\n\n.btn-cfpa:hover {\n  background-color: #D4A017;\n  color: #101827;\n}`
+          }),
+          mount: (root, st, sync) => {
+            const btn = root.querySelector('#s15-btn');
+            const dur = root.querySelector('#s15-dur');
+            const dv = root.querySelector('#s15-dur-v');
+            const sim = root.querySelector('#s15-sim');
+            dur.addEventListener('input', () => {
+              st.dur = Number(dur.value).toFixed(1);
+              dv.textContent = st.dur + 's';
+              btn.style.transition = `background-color ${st.dur}s ease, color ${st.dur}s ease, transform 0.2s ease`;
+              sync();
+            });
+            sim.addEventListener('click', () => {
+              st.hoverSim = !st.hoverSim;
+              btn.classList.toggle('sim-hover', st.hoverSim);
+            });
+          }
+        },
+
+        /* 16. Animation d'un menu */
+        {
+          lesson: LESSON_3,
+          titleFr: "Animation d'un menu",
+          titleAr: 'تحريك روابط قائمة',
+          explainAr: 'تطبيق تأثير <code>:hover</code> على روابط نصية لتغيير لونها وإبراز خط سفلي متحرك (عرض توضيحي للخاصية دون تنقل فعلي).',
+          state: { dur: '0.3' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s16-demo-box" id="s16-box">
+              <a href="#demo" class="s16-link">Accueil</a>
+              <a href="#demo" class="s16-link">Formations</a>
+              <a href="#demo" class="s16-link">Ateliers</a>
+              <a href="#demo" class="s16-link">Contact</a>
+            </div>
+            <span class="demo-sublabel">Survolez les liens de démonstration (sans navigation)</span>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Durée
+              <input type="range" class="ctrl-range" id="s16-dur" min="0.1" max="1.2" step="0.1" value="0.3">
+              <span class="ctrl-val" id="s16-dur-v">0.3s</span>
+            </label>
+          `,
+          code: (st) => ({
+            html: `<div class="menu-demo">\n  <a href="#">Accueil</a>\n  <a href="#">Formations</a>\n  <a href="#">Ateliers</a>\n  <a href="#">Contact</a>\n</div>`,
+            css: `.menu-demo a {\n  position: relative;\n  color: #CBD5E1;\n  text-decoration: none;\n  transition: color ${st.dur}s ease;\n}\n.menu-demo a::after {\n  content: "";\n  position: absolute;\n  left: 0; bottom: 0;\n  width: 100%; height: 3px;\n  background: #D4A017;\n  transform: scaleX(0);\n  transition: transform ${st.dur}s ease;\n}\n.menu-demo a:hover {\n  color: #D4A017;\n}\n.menu-demo a:hover::after {\n  transform: scaleX(1);\n}`
+          }),
+          mount: (root, st, sync) => {
+            const links = root.querySelectorAll('.s16-link');
+            const dur = root.querySelector('#s16-dur');
+            const dv = root.querySelector('#s16-dur-v');
+            links.forEach(a => a.addEventListener('click', e => e.preventDefault()));
+            dur.addEventListener('input', () => {
+              st.dur = Number(dur.value).toFixed(1);
+              dv.textContent = st.dur + 's';
+              links.forEach(a => { a.style.transitionDuration = st.dur + 's'; });
+              sync();
+            });
+          }
+        },
+
+        /* 17. Propriétés à animer de préférence */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Propriétés à animer de préférence',
+          titleAr: 'الخصائص المفضلة للأداء',
+          explainAr: 'يُنصح بتحريك <code>transform</code> و<code>opacity</code> لأنهما سريعان ولا يعيدان حساب تخطيط الصفحة، عكس <code>width</code> و<code>margin</code>.',
+          state: { go: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="perf-stack">
+              <div class="perf-row">
+                <div class="perf-head" style="color:var(--emerald)">
+                  <span>✓ Préférable : transform &amp; opacity</span>
+                  <span class="demo-sublabel">Aucun décalage des voisins</span>
+                </div>
+                <div class="perf-lane">
+                  <div class="perf-good-box" id="s17-good">transform</div>
+                  <div class="perf-neighbor">Élément voisin</div>
+                </div>
+              </div>
+              <div class="perf-row">
+                <div class="perf-head" style="color:var(--coral)">
+                  <span>✕ Coûteux : width &amp; margin</span>
+                  <span class="demo-sublabel">Provoque un Reflow (décalage)</span>
+                </div>
+                <div class="perf-lane">
+                  <div class="perf-bad-box" id="s17-bad">width+margin</div>
+                  <div class="perf-neighbor">Élément voisin</div>
+                </div>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s17-go">Comparer les deux</button>
+          `,
+          code: () => ({
+            html: `<div class="rapide">transform</div>\n<div class="couteux">width+margin</div>`,
+            css: `/* ✓ Recommandé : couche graphique GPU */\n.rapide {\n  transition: transform 0.6s ease, opacity 0.6s ease;\n}\n.rapide.actif {\n  transform: translateX(70px) scale(1.1);\n  opacity: 0.75;\n}\n\n/* ✕ À éviter : recalcule le layout (Reflow) */\n.couteux {\n  transition: width 0.6s ease, margin-left 0.6s ease;\n}\n.couteux.actif {\n  width: 190px;\n  margin-left: 60px;\n}`
+          }),
+          mount: (root, st) => {
+            const g = root.querySelector('#s17-good');
+            const b = root.querySelector('#s17-bad');
+            root.querySelector('#s17-go').addEventListener('click', () => {
+              st.go = !st.go;
+              g.classList.toggle('go', st.go);
+              b.classList.toggle('go', st.go);
+            });
+          }
+        },
+
+        /* 18. Durée et sobriété */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Durée et sobriété',
+          titleAr: 'المدة الزمنية والبساطة',
+          explainAr: 'الحركات القصيرة والموزونة من <code>0.2s</code> إلى <code>0.4s</code> مريحة وعملية، أما المبالغة في إطالة المدة فتُشعر المستخدم بالبطء.',
+          state: { dur: '0.3', go: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s18-card" id="s18-card" style="transition: all 0.3s ease;">Survolez ou cliquez (0.3s)</div>
+            <span class="demo-label" id="s18-verdict" style="color:var(--emerald)">✓ Durée idéale : rapide et sobre</span>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Durée
+              <input type="range" class="ctrl-range" id="s18-dur" min="0.1" max="3.0" step="0.1" value="0.3">
+              <span class="ctrl-val" id="s18-dur-v">0.3s</span>
+            </label>
+            <button type="button" class="ctrl-btn" data-d="0.25">0.25s (Sobre)</button>
+            <button type="button" class="ctrl-btn" data-d="2.5">2.5s (Excessif)</button>
+            <button type="button" class="ctrl-btn primary" id="s18-go">Tester</button>
+          `,
+          code: (st) => ({
+            html: `<div class="carte">Survolez ou cliquez</div>`,
+            css: `.carte {\n  /* Conseil : rester entre 0.2s et 0.4s */\n  transition: transform ${st.dur}s ease, background-color ${st.dur}s ease;\n}\n\n.carte:hover {\n  background-color: #D4A017;\n  transform: translateY(-10px) scale(1.06);\n}`
+          }),
+          mount: (root, st, sync) => {
+            const card = root.querySelector('#s18-card');
+            const verdict = root.querySelector('#s18-verdict');
+            const slider = root.querySelector('#s18-dur');
+            const dv = root.querySelector('#s18-dur-v');
+            const setDur = (v) => {
+              st.dur = String(v);
+              slider.value = v;
+              dv.textContent = v + 's';
+              card.style.transition = `all ${v}s ease`;
+              card.textContent = `Survolez ou cliquez (${v}s)`;
+              const num = parseFloat(v);
+              if (num <= 0.5) {
+                verdict.textContent = '✓ Durée idéale : rapide, fluide et sobre';
+                verdict.style.color = 'var(--emerald)';
+              } else if (num <= 1.2) {
+                verdict.textContent = '⚠ Un peu lent pour une interaction courante';
+                verdict.style.color = 'var(--gold)';
+              } else {
+                verdict.textContent = '✕ Excessif : ralentit l’utilisation de la page';
+                verdict.style.color = 'var(--coral)';
+              }
+              sync();
+            };
+            slider.addEventListener('input', () => setDur(slider.value));
+            root.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => setDur(b.dataset.d)));
+            const toggle = () => {
+              st.go = !st.go;
+              card.classList.toggle('go', st.go);
+            };
+            card.addEventListener('click', toggle);
+            root.querySelector('#s18-go').addEventListener('click', toggle);
+          }
+        },
+
+        /* 19. Réduction des animations */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Réduction des animations',
+          titleAr: 'تقليل الحركات <bdi dir="ltr">(prefers-reduced-motion)</bdi>',
+          explainAr: 'استعلام الوسائط <code>prefers-reduced-motion</code> يحترم إعدادات إتاحة الوصول للمستخدم ويعطّل الحركات غير الضرورية لتفادي الإزعاج البصري.',
+          state: { reduced: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="rm-box animating" id="s19-box">Animation active</div>
+            <span class="demo-label" id="s19-state">Mode système : Standard (mouvement autorisé)</span>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s19-toggle">Simuler : prefers-reduced-motion: reduce</button>
+          `,
+          code: (st) => ({
+            html: `<div class="boite">Animation</div>`,
+            css: `.boite {\n  transition: transform 0.6s ease;\n  animation: float 1.8s ease-in-out infinite;\n}\n\n/* État simulé : ${st.reduced ? 'REDUCE ACTIF' : 'normal'} */\n@media (prefers-reduced-motion: reduce) {\n  .boite {\n    animation: none;\n    transition: none;\n  }\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s19-box');
+            const label = root.querySelector('#s19-state');
+            const btn = root.querySelector('#s19-toggle');
+            btn.addEventListener('click', () => {
+              st.reduced = !st.reduced;
+              box.classList.toggle('reduced', st.reduced);
+              box.textContent = st.reduced ? 'Mouvement réduit' : 'Animation active';
+              label.textContent = st.reduced
+                ? 'Mode système : reduce (animations désactivées)'
+                : 'Mode système : Standard (mouvement autorisé)';
+              btn.textContent = st.reduced
+                ? 'Revenir au mode normal'
+                : 'Simuler : prefers-reduced-motion: reduce';
+              sync();
+            });
+          }
+        },
+
+        /* 20. Test d'une transition */
+        {
+          lesson: LESSON_3,
+          titleFr: "Test d'une transition",
+          titleAr: 'اختبار الانتقال بأدوات المطور <bdi dir="ltr">(F12)</bdi>',
+          explainAr: 'نضغط على المفتاح <code>F12</code> لفتح أدوات المطور في المتصفح ثم نعدّل قيمة <code>transition-duration</code> مباشرة لمعاينة النتيجة لحظياً.',
+          state: { dur: '0.4', active: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s20-preview" id="s20-box" style="transition:all 0.4s ease;">Élément testé</div>
+            <div class="s20-devtools">
+              <div class="s20-dt-bar">
+                <span>DevTools · Onglet Styles</span>
+                <span>Touche : <span class="f12-key">F12</span></span>
+              </div>
+              <div class="s20-dt-body">
+                <div>.element {</div>
+                <div style="padding-left:18px">background: <span style="color:var(--gold)">#1E2A4A</span>;</div>
+                <div style="padding-left:18px">transition: <span style="color:var(--blue)">all <strong id="s20-dt-val" style="color:var(--gold)">0.4s</strong> ease</span>;</div>
+                <div>}</div>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Modifier la durée dans DevTools
+              <input type="range" class="ctrl-range" id="s20-dur" min="0.1" max="2.5" step="0.1" value="0.4">
+              <span class="ctrl-val" id="s20-dur-v">0.4s</span>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s20-go">Tester :hover</button>
+          `,
+          code: (st) => ({
+            html: `<div class="element">Élément testé</div>`,
+            css: `.element {\n  background: #1E2A4A;\n  /* Valeur modifiée en direct avec F12 */\n  transition: all ${st.dur}s ease;\n}\n\n.element:hover {\n  background: #D4A017;\n  transform: scale(1.1);\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s20-box');
+            const slider = root.querySelector('#s20-dur');
+            const dv = root.querySelector('#s20-dur-v');
+            const dtv = root.querySelector('#s20-dt-val');
+            const go = root.querySelector('#s20-go');
+            slider.addEventListener('input', () => {
+              st.dur = Number(slider.value).toFixed(1);
+              dv.textContent = st.dur + 's';
+              dtv.textContent = st.dur + 's';
+              box.style.transition = `all ${st.dur}s ease`;
+              sync();
+            });
+            go.addEventListener('click', () => {
+              st.active = !st.active;
+              box.classList.toggle('active', st.active);
+            });
+          }
+        },
+
+        /* 21. Limite de la transition */
+        {
+          lesson: LESSON_3,
+          titleFr: 'Limite de la transition',
+          titleAr: 'حدود خاصية transition',
+          explainAr: 'تربط <code>transition</code> بين حالتين فقط وبوجود محفز، لكنها لا تستطيع تنفيذ سيناريو متعدد المراحل أو تكرار تلقائي، وهنا نحتاج <code>@keyframes</code>.',
+          state: { go: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="compare-grid">
+              <div class="compare-card">
+                <span class="demo-label">transition (2 états)</span>
+                <div class="compare-box-trans" id="s21-trans">A ↔ B</div>
+                <span class="demo-sublabel">S'arrête et attend un clic/survol</span>
+              </div>
+              <div class="compare-card">
+                <span class="demo-label">@keyframes (multi-étapes)</span>
+                <div class="compare-box-anim">A→B→C</div>
+                <span class="demo-sublabel">Boucle continue automatique</span>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s21-go">Déclencher transition (2 états)</button>
+          `,
+          code: () => ({
+            html: `<div class="avec-transition">A ↔ B</div>\n<div class="avec-keyframes">A→B→C</div>`,
+            css: `/* Limité à 2 états avec déclencheur */\n.avec-transition {\n  transition: all 0.4s ease;\n}\n.avec-transition:hover {\n  background: #D4A017;\n  transform: scale(1.1);\n}\n\n/* Plusieurs étapes automatiques -> Leçon 4 */\n@keyframes multiEtapes {\n  0%   { transform: translateX(-38px); background: #38BDF8; }\n  33%  { transform: translateX(0);     background: #D4A017; }\n  66%  { transform: translateX(38px);  background: #10B981; }\n  100% { transform: translateX(-38px); background: #38BDF8; }\n}`
+          }),
+          mount: (root, st) => {
+            const box = root.querySelector('#s21-trans');
+            root.querySelector('#s21-go').addEventListener('click', () => {
+              st.go = !st.go;
+              box.classList.toggle('go', st.go);
+            });
+          }
+        },
+
+        /* =====================================================================
+           LESSON 4 : Animations avancées (Slides 22–41)
+           ===================================================================== */
+
+        /* 22. Transition et animation */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Transition et animation',
+          titleAr: 'الفرق بين transition و animation',
+          explainAr: 'الانتقال <code>transition</code> يربط حالتين عند حدوث تفاعل، بينما <code>animation</code> تصف مراحل متعددة وتعمل تلقائياً مع إمكانية التكرار.',
+          state: { go: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="compare-grid">
+              <div class="compare-card">
+                <span class="demo-label" style="color:var(--blue)">transition</span>
+                <div class="compare-box-trans" id="s22-trans">Déclencheur</div>
+                <span class="demo-sublabel">2 états · Survol / Clic requis</span>
+              </div>
+              <div class="compare-card">
+                <span class="demo-label" style="color:var(--gold)">animation</span>
+                <div class="compare-box-anim">Autonome</div>
+                <span class="demo-sublabel">Plusieurs étapes · Répétition ∞</span>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s22-go">Tester transition</button>
+          `,
+          code: () => ({
+            html: `<div class="bloc-transition">Déclencheur</div>\n<div class="bloc-animation">Autonome</div>`,
+            css: `.bloc-transition {\n  transition: transform 0.4s ease, background-color 0.4s ease;\n}\n.bloc-transition:hover {\n  transform: scale(1.1);\n  background-color: #D4A017;\n}\n\n.bloc-animation {\n  animation: cycle 3s ease-in-out infinite;\n}\n@keyframes cycle {\n  0%, 100% { transform: translateX(-38px); }\n  33%      { transform: translateX(0) scale(1.12); }\n  66%      { transform: translateX(38px); }\n}`
+          }),
+          mount: (root, st) => {
+            const box = root.querySelector('#s22-trans');
+            root.querySelector('#s22-go').addEventListener('click', () => {
+              st.go = !st.go;
+              box.classList.toggle('go', st.go);
+            });
+          }
+        },
+
+        /* 23. Règle @keyframes */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Règle @keyframes',
+          titleAr: 'قاعدة @keyframes',
+          explainAr: 'تُعرّف قاعدة <code>@keyframes</code> مراحل الحركة بالاسم، مثل حركة <code>apparition</code> التي تُظهر العنصر تدريجياً.',
+          state: { dur: '1.2' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s23-box" id="s23-box">Apparition progressive</div>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Durée
+              <input type="range" class="ctrl-range" id="s23-dur" min="0.4" max="2.5" step="0.2" value="1.2">
+              <span class="ctrl-val" id="s23-dur-v">1.2s</span>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s23-replay">Rejouer apparition</button>
+          `,
+          code: (st) => ({
+            html: `<div class="boite">Apparition progressive</div>`,
+            css: `@keyframes apparition {\n  from {\n    opacity: 0;\n    transform: translateY(34px) scale(0.92);\n  }\n  to {\n    opacity: 1;\n    transform: translateY(0) scale(1);\n  }\n}\n\n.boite {\n  animation: apparition ${st.dur}s ease forwards;\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s23-box');
+            const slider = root.querySelector('#s23-dur');
+            const dv = root.querySelector('#s23-dur-v');
+            const replay = () => {
+              box.style.animation = 'none';
+              void box.offsetWidth;
+              box.style.animation = `apparition ${st.dur}s ease forwards`;
+            };
+            slider.addEventListener('input', () => {
+              st.dur = Number(slider.value).toFixed(1);
+              dv.textContent = st.dur + 's';
+              replay();
+              sync();
+            });
+            root.querySelector('#s23-replay').addEventListener('click', replay);
+            root._replay = replay;
+          }
+        },
+
+        /* 24. Image clé (keyframe) */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Image clé (keyframe)',
+          titleAr: 'الإطار المفتاحي <bdi dir="ltr">(keyframe)</bdi>',
+          explainAr: 'تُحدّد الإطارات المفتاحية حالة العنصر عند نسب مئوية دقيقة مثل <code>0%</code> و<code>50%</code> و<code>100%</code> كما في مثال الارتداد <code>rebond</code>.',
+          state: { paused: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s24-arena">
+              <div class="s24-ball" id="s24-ball">rebond</div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-family:var(--font-mono);font-size:clamp(14px,1.05vw,19px)">
+                <div><strong style="color:var(--blue)">0%</strong> : En bas (départ)</div>
+                <div><strong style="color:var(--gold)">50%</strong> : Sommet (-65px)</div>
+                <div><strong style="color:var(--blue)">100%</strong> : Retour en bas</div>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s24-toggle">Pause / Reprendre</button>
+          `,
+          code: () => ({
+            html: `<div class="balle">rebond</div>`,
+            css: `@keyframes rebond {\n  0% {\n    transform: translateY(55px) scale(1, 0.9);\n    background: #38BDF8;\n  }\n  50% {\n    transform: translateY(-65px) scale(1.08, 1.08);\n    background: #D4A017;\n  }\n  100% {\n    transform: translateY(55px) scale(1, 0.9);\n    background: #38BDF8;\n  }\n}\n\n.balle {\n  animation: rebond 1.6s ease-in-out infinite;\n}`
+          }),
+          mount: (root, st) => {
+            const ball = root.querySelector('#s24-ball');
+            const btn = root.querySelector('#s24-toggle');
+            btn.addEventListener('click', () => {
+              st.paused = !st.paused;
+              ball.style.animationPlayState = st.paused ? 'paused' : 'running';
+            });
+          }
+        },
+
+        /* 25. from et to */
+        {
+          lesson: LESSON_4,
+          titleFr: 'from et to',
+          titleAr: 'كلمتا from و to',
+          explainAr: 'تُعادل <code>from</code> و<code>to</code> تماماً <code>0%</code> و<code>100%</code>، وتُستخدمان لاختصار كتابة الحركات التي تتكون من بداية ونهاية فقط.',
+          state: {},
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="track-list">
+              <div class="track-row">
+                <span class="track-name" style="color:var(--blue)">from / to</span>
+                <div class="track-rail" id="s25-rail">
+                  <div class="track-puck" id="s25-a" style="width:92px;animation:slideFromTo 1.6s ease forwards">from → to</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <span class="track-name" style="color:var(--gold)">0% / 100%</span>
+                <div class="track-rail">
+                  <div class="track-puck" id="s25-b" style="width:92px;animation:slidePercent 1.6s ease forwards">0% → 100%</div>
+                </div>
+              </div>
+            </div>
+            <span class="demo-sublabel">Mouvement strictement identique</span>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s25-replay">Rejouer les deux</button>
+          `,
+          code: () => ({
+            html: `<div class="boite-a">from → to</div>\n<div class="boite-b">0% → 100%</div>`,
+            css: `@keyframes glisseFromTo {\n  from { transform: translateX(0); background: #38BDF8; }\n  to   { transform: translateX(300px); background: #D4A017; }\n}\n\n@keyframes glissePourcent {\n  0%   { transform: translateX(0); background: #38BDF8; }\n  100% { transform: translateX(300px); background: #D4A017; }\n}\n\n.boite-a { animation: glisseFromTo 1.6s ease forwards; }\n.boite-b { animation: glissePourcent 1.6s ease forwards; }`
+          }),
+          mount: (root) => {
+            const rail = root.querySelector('#s25-rail');
+            const a = root.querySelector('#s25-a');
+            const b = root.querySelector('#s25-b');
+            const replay = () => {
+              const dist = Math.max(160, rail.clientWidth - 108);
+              a.style.setProperty('--move-dist', dist + 'px');
+              b.style.setProperty('--move-dist', dist + 'px');
+              a.style.animation = 'none';
+              b.style.animation = 'none';
+              void a.offsetWidth;
+              a.style.animation = 'slideFromTo 1.6s ease forwards';
+              b.style.animation = 'slidePercent 1.6s ease forwards';
+            };
+            root.querySelector('#s25-replay').addEventListener('click', replay);
+            root._replay = replay;
+          }
+        },
+
+        /* 26. Propriété animation */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Propriété animation',
+          titleAr: 'خاصية animation',
+          explainAr: 'تربط خاصية <code>animation</code> العنصر بقاعدة <code>@keyframes</code> ليبدأ بالتحرك تلقائياً بمجرد تحميل الصفحة أو الشريحة.',
+          state: { dur: '1.0' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s26-logo" id="s26-logo">
+              <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+                <rect x="4" y="4" width="56" height="56" rx="14" fill="#1E3A8A" stroke="#D4A017" stroke-width="3"/>
+                <path d="M18 40 L32 18 L46 40 Z" fill="#38BDF8"/>
+                <circle cx="32" cy="36" r="6" fill="#D4A017"/>
+              </svg>
+              <div>
+                <div style="font-size:clamp(22px,1.9vw,34px);font-weight:800;color:var(--gold)">CFPA Taoura</div>
+                <div style="font-size:clamp(14px,1.05vw,19px);color:var(--text-sec)">Formation Professionnelle</div>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s26-replay">Rejouer le chargement</button>
+          `,
+          code: (st) => ({
+            html: `<div class="logo-cfpa">\n  <span>CFPA Taoura</span>\n</div>`,
+            css: `@keyframes logoEntree {\n  0%   { opacity: 0; transform: scale(0.72) translateY(24px); }\n  70%  { opacity: 1; transform: scale(1.04) translateY(-4px); }\n  100% { opacity: 1; transform: scale(1) translateY(0); }\n}\n\n.logo-cfpa {\n  animation: logoEntree ${st.dur}s ease-out forwards;\n}`
+          }),
+          mount: (root, st) => {
+            const logo = root.querySelector('#s26-logo');
+            const replay = () => {
+              logo.style.animation = 'none';
+              void logo.offsetWidth;
+              logo.style.animation = `logoEntree ${st.dur}s ease-out forwards`;
+            };
+            root.querySelector('#s26-replay').addEventListener('click', replay);
+            root._replay = replay;
+          }
+        },
+
+        /* 27. Propriétés détaillées de animation */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Propriétés détaillées de animation',
+          titleAr: 'الخصائص التفصيلية للحركة',
+          explainAr: 'تسمح 8 خصائص مستقلة بالتحكم الدقيق في الحركة: الاسم، المدة، التوقيت، التأخير، عدد التكرارات، الاتجاه، وضع البقاء، وحالة التشغيل.',
+          state: { dur: '1.4', timing: 'ease-in-out', delay: '0', count: 'infinite', dir: 'alternate', fill: 'forwards', play: 'running' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s27-box" id="s27-box" style="animation: propDemo 1.4s ease-in-out 0s infinite alternate forwards running;">
+              Cible CSS
+            </div>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">duration
+              <select id="s27-dur"><option value="0.8">0.8s</option><option value="1.4" selected>1.4s</option><option value="2.4">2.4s</option></select>
+            </label>
+            <label class="ctrl-group">count
+              <select id="s27-cnt"><option value="1">1</option><option value="2">2</option><option value="infinite" selected>infinite</option></select>
+            </label>
+            <label class="ctrl-group">direction
+              <select id="s27-dir"><option value="normal">normal</option><option value="reverse">reverse</option><option value="alternate" selected>alternate</option></select>
+            </label>
+            <label class="ctrl-group">fill
+              <select id="s27-fill"><option value="none">none</option><option value="forwards" selected>forwards</option></select>
+            </label>
+            <button type="button" class="ctrl-btn" id="s27-play">Pause / Play</button>
+            <button type="button" class="ctrl-btn primary" id="s27-replay">Rejouer</button>
+          `,
+          code: (st) => ({
+            html: `<div class="cible">Cible CSS</div>`,
+            css: `.cible {\n  animation-name: deplacement;\n  animation-duration: ${st.dur}s;\n  animation-timing-function: ${st.timing};\n  animation-delay: ${st.delay}s;\n  animation-iteration-count: ${st.count};\n  animation-direction: ${st.dir};\n  animation-fill-mode: ${st.fill};\n  animation-play-state: ${st.play};\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s27-box');
+            const dur = root.querySelector('#s27-dur');
+            const cnt = root.querySelector('#s27-cnt');
+            const dir = root.querySelector('#s27-dir');
+            const fill = root.querySelector('#s27-fill');
+            const playBtn = root.querySelector('#s27-play');
+            const replayBtn = root.querySelector('#s27-replay');
+            const apply = (restart = false) => {
+              st.dur = dur.value;
+              st.count = cnt.value;
+              st.dir = dir.value;
+              st.fill = fill.value;
+              if (restart) {
+                box.style.animation = 'none';
+                void box.offsetWidth;
+              }
+              box.style.animationName = 'propDemo';
+              box.style.animationDuration = st.dur + 's';
+              box.style.animationTimingFunction = st.timing;
+              box.style.animationDelay = st.delay + 's';
+              box.style.animationIterationCount = st.count;
+              box.style.animationDirection = st.dir;
+              box.style.animationFillMode = st.fill;
+              box.style.animationPlayState = st.play;
+              sync();
+            };
+            [dur, cnt, dir, fill].forEach(el => el.addEventListener('change', () => apply(true)));
+            playBtn.addEventListener('click', () => {
+              st.play = st.play === 'running' ? 'paused' : 'running';
+              apply(false);
+            });
+            replayBtn.addEventListener('click', () => {
+              st.play = 'running';
+              apply(true);
+            });
+          }
+        },
+
+        /* 28. Boucle d'animation */
+        {
+          lesson: LESSON_4,
+          titleFr: "Boucle d'animation",
+          titleAr: 'تكرار الحركة <bdi dir="ltr">(animation-iteration-count)</bdi>',
+          explainAr: 'تحدد <code>animation-iteration-count</code> عدد مرات إعادة الحركة، مثل <code>2</code> للتوقف بعد دورتين أو <code>infinite</code> للاستمرار بلا نهاية.',
+          state: { count: '2' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="track-list">
+              <div class="track-row">
+                <span class="track-name" id="s28-lbl" style="color:var(--gold)">count: 2</span>
+                <div class="track-rail" id="s28-rail">
+                  <div class="track-puck" id="s28-finite" style="width:90px">Fini (2×)</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <span class="track-name" style="color:var(--blue)">infinite</span>
+                <div class="track-rail">
+                  <div class="track-puck" id="s28-inf" style="width:90px;animation:loopSlide 1.5s ease-in-out infinite">Infini ∞</div>
+                </div>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn" data-c="1">1 fois</button>
+            <button type="button" class="ctrl-btn active-opt" data-c="2">2 fois</button>
+            <button type="button" class="ctrl-btn" data-c="3">3 fois</button>
+            <button type="button" class="ctrl-btn primary" id="s28-replay">Rejouer</button>
+          `,
+          code: (st) => ({
+            html: `<div class="boucle-finie">Fini</div>\n<div class="boucle-infinie">Infini ∞</div>`,
+            css: `.boucle-finie {\n  animation-name: allerRetour;\n  animation-duration: 1.5s;\n  animation-iteration-count: ${st.count};\n}\n\n.boucle-infinie {\n  animation-name: allerRetour;\n  animation-duration: 1.5s;\n  animation-iteration-count: infinite;\n}`
+          }),
+          mount: (root, st, sync) => {
+            const rail = root.querySelector('#s28-rail');
+            const fin = root.querySelector('#s28-finite');
+            const inf = root.querySelector('#s28-inf');
+            const lbl = root.querySelector('#s28-lbl');
+            const replay = () => {
+              const dist = Math.max(150, rail.clientWidth - 106);
+              fin.style.setProperty('--move-dist', dist + 'px');
+              inf.style.setProperty('--move-dist', dist + 'px');
+              fin.style.animation = 'none';
+              inf.style.animation = 'none';
+              void fin.offsetWidth;
+              fin.style.animation = `loopSlide 1.5s ease-in-out ${st.count}`;
+              inf.style.animation = `loopSlide 1.5s ease-in-out infinite`;
+            };
+            root.querySelectorAll('[data-c]').forEach(b => {
+              b.addEventListener('click', () => {
+                root.querySelectorAll('[data-c]').forEach(x => x.classList.remove('active-opt'));
+                b.classList.add('active-opt');
+                st.count = b.dataset.c;
+                lbl.textContent = `count: ${st.count}`;
+                fin.textContent = `Fini (${st.count}×)`;
+                replay();
+                sync();
+              });
+            });
+            root.querySelector('#s28-replay').addEventListener('click', replay);
+            root._replay = replay;
+          }
+        },
+
+        /* 29. animation-fill-mode */
+        {
+          lesson: LESSON_4,
+          titleFr: 'animation-fill-mode',
+          titleAr: 'حالة العنصر قبل وبعد الحركة',
+          explainAr: 'تُحدد <code>animation-fill-mode</code> هل يحتفظ العنصر بشكل النهاية بعد التوقف <code>forwards</code> أم يعود لحالته الأصلية <code>none</code>.',
+          state: {},
+          defaultTab: 'css',
+          demoHtml: () => {
+            const modes = ['none', 'forwards', 'backwards', 'both'];
+            return `<div class="track-list" id="s29-list">
+              ${modes.map(m => `
+                <div class="track-row">
+                  <span class="track-name">${m}</span>
+                  <div class="s29-rail" id="s29-rail-${m}">
+                    <div class="s29-puck" data-mode="${m}">${m}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <span class="demo-sublabel">Délai de 0.6s avant départ · Observez l'avant et l'après !</span>`;
+          },
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s29-replay">Rejouer (délai 0.6s)</button>
+          `,
+          code: () => ({
+            html: `<div class="mode-none">none</div>\n<div class="mode-forwards">forwards</div>\n<div class="mode-backwards">backwards</div>\n<div class="mode-both">both</div>`,
+            css: `@keyframes glisse {\n  0%   { transform: translateX(0); background: #38BDF8; }\n  100% { transform: translateX(210px); background: #D4A017; }\n}\n.mode-none      { animation: glisse 1.2s ease 0.6s none; }\n.mode-forwards  { animation: glisse 1.2s ease 0.6s forwards; }\n.mode-backwards { animation: glisse 1.2s ease 0.6s backwards; }\n.mode-both      { animation: glisse 1.2s ease 0.6s both; }`
+          }),
+          mount: (root) => {
+            const pucks = root.querySelectorAll('.s29-puck');
+            const rail = root.querySelector('.s29-rail');
+            const replay = () => {
+              const dist = Math.max(140, rail.clientWidth - 118);
+              pucks.forEach(p => {
+                p.style.setProperty('--fill-dist', dist + 'px');
+                p.style.animation = 'none';
+              });
+              void rail.offsetWidth;
+              pucks.forEach(p => {
+                p.style.animation = `fillDemo 1.2s ease 0.6s ${p.dataset.mode}`;
+              });
+            };
+            root.querySelector('#s29-replay').addEventListener('click', replay);
+            root._replay = replay;
+          }
+        },
+
+        /* 30. Combinaison d'animations */
+        {
+          lesson: LESSON_4,
+          titleFr: "Combinaison d'animations",
+          titleAr: 'دمج عدة حركات معاً',
+          explainAr: 'يمكن تطبيق أكثر من <code>@keyframes</code> على نفس العنصر في وقت واحد عبر الفصل بينها بفاصلة في خاصية <code>animation</code>.',
+          state: { moveOn: true, colorOn: true },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s30-target" id="s30-target" style="animation: comboMove 2.2s ease-in-out infinite, comboColorSpin 2.2s ease-in-out infinite;">
+              Duo
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn active-opt" id="s30-m">1. Déplacement</button>
+            <button type="button" class="ctrl-btn active-opt" id="s30-c">2. Couleur &amp; Forme</button>
+          `,
+          code: (st) => {
+            const parts = [];
+            if (st.moveOn) parts.push('deplacement 2.2s ease-in-out infinite');
+            if (st.colorOn) parts.push('transformation 2.2s ease-in-out infinite');
+            const animLine = parts.length ? parts.join(',\n    ') : 'none';
+            return {
+              html: `<div class="boite">Duo</div>`,
+              css: `@keyframes deplacement {\n  0%, 100% { transform: translateX(-85px); }\n  50%      { transform: translateX(85px); }\n}\n@keyframes transformation {\n  0%, 100% { background: #38BDF8; border-radius: 14px; }\n  50%      { background: #D4A017; border-radius: 50%; }\n}\n\n.boite {\n  animation:\n    ${animLine};\n}`
+            };
+          },
+          mount: (root, st, sync) => {
+            const target = root.querySelector('#s30-target');
+            const bm = root.querySelector('#s30-m');
+            const bc = root.querySelector('#s30-c');
+            const apply = () => {
+              const arr = [];
+              if (st.moveOn) arr.push('comboMove 2.2s ease-in-out infinite');
+              if (st.colorOn) arr.push('comboColorSpin 2.2s ease-in-out infinite');
+              target.style.animation = arr.length ? arr.join(', ') : 'none';
+              bm.classList.toggle('active-opt', st.moveOn);
+              bc.classList.toggle('active-opt', st.colorOn);
+              sync();
+            };
+            bm.addEventListener('click', () => { st.moveOn = !st.moveOn; apply(); });
+            bc.addEventListener('click', () => { st.colorOn = !st.colorOn; apply(); });
+          }
+        },
+
+        /* 31. Animation image par image (Sprite) */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Animation image par image (Sprite)',
+          titleAr: 'تحريك الصور المتتالية <bdi dir="ltr">(Sprite)</bdi>',
+          explainAr: 'تعتمد حركة <code>Sprite</code> على شريط يحتوي عدة إطارات مرسومة، ثم القفز الفوري من إطار إلى آخر باستخدام الدالة <code>steps(8)</code>.',
+          state: { paused: false, dur: '1.1' },
+          defaultTab: 'css',
+          demoHtml: () => {
+            const frames = Array.from({ length: 8 }, (_, i) => {
+              const angle = i * 45;
+              const legA = Math.sin((i / 8) * Math.PI * 2) * 16;
+              const legB = -legA;
+              const bob = Math.abs(Math.sin((i / 8) * Math.PI * 2)) * -8;
+              return `
+                <div class="s31-frame">
+                  <svg width="130" height="130" viewBox="0 0 100 100" aria-label="Frame ${i + 1}">
+                    <rect x="4" y="4" width="92" height="92" rx="12" fill="#172338" stroke="#334155" stroke-width="2"/>
+                    <text x="12" y="21" fill="#94A3B8" font-size="12" font-family="monospace">#${i + 1}</text>
+                    <g transform="translate(50, ${44 + bob})">
+                      <circle cx="0" cy="-16" r="10" fill="#D4A017"/>
+                      <line x1="0" y1="-6" x2="0" y2="16" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+                      <line x1="0" y1="0" x2="${-legA}" y2="12" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round"/>
+                      <line x1="0" y1="0" x2="${legA}" y2="12" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round"/>
+                      <line x1="0" y1="16" x2="${legA}" y2="34" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+                      <line x1="0" y1="16" x2="${legB}" y2="34" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+                    </g>
+                    <circle cx="82" cy="18" r="7" fill="none" stroke="#10B981" stroke-width="2"/>
+                    <line x1="82" y1="18" x2="${82 + Math.cos(angle * Math.PI / 180) * 6}" y2="${18 + Math.sin(angle * Math.PI / 180) * 6}" stroke="#10B981" stroke-width="2"/>
+                  </svg>
+                </div>`;
+            }).join('');
+            const mini = Array.from({ length: 8 }, (_, i) => `
+              <div class="s31-mini-cell">
+                <strong style="color:var(--gold)">F${i + 1}</strong>
+                <span>${i * 12.5}%</span>
+              </div>`).join('');
+            return `
+              <div class="s31-viewport">
+                <div class="s31-strip" id="s31-strip">${frames}</div>
+              </div>
+              <span class="demo-sublabel">Bande de 8 images lue image par image avec steps(8)</span>
+              <div class="s31-mini-strip">${mini}</div>
+            `;
+          },
+          controlsHtml: () => `
+            <label class="ctrl-group">Vitesse
+              <input type="range" class="ctrl-range" id="s31-dur" min="0.5" max="2.4" step="0.1" value="1.1">
+              <span class="ctrl-val" id="s31-dur-v">1.1s</span>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s31-toggle">Pause / Reprendre</button>
+          `,
+          code: (st) => ({
+            html: `<div class="sprite-fenetre">\n  <div class="sprite-bande"> <!-- 8 images --> </div>\n</div>`,
+            css: `.sprite-fenetre {\n  width: 144px;\n  height: 144px;\n  overflow: hidden;\n}\n\n.sprite-bande {\n  width: 1152px; /* 8 × 144px */\n  animation: sprite ${st.dur}s steps(8) infinite;\n}\n\n@keyframes sprite {\n  from { transform: translateX(0); }\n  to   { transform: translateX(-100%); }\n}`
+          }),
+          mount: (root, st, sync) => {
+            const strip = root.querySelector('#s31-strip');
+            const dur = root.querySelector('#s31-dur');
+            const dv = root.querySelector('#s31-dur-v');
+            const btn = root.querySelector('#s31-toggle');
+            dur.addEventListener('input', () => {
+              st.dur = Number(dur.value).toFixed(1);
+              dv.textContent = st.dur + 's';
+              strip.style.animationDuration = st.dur + 's';
+              sync();
+            });
+            btn.addEventListener('click', () => {
+              st.paused = !st.paused;
+              strip.classList.toggle('paused', st.paused);
+            });
+          }
+        },
+
+        /* 32. Fonction steps() */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Fonction steps()',
+          titleAr: 'دالة التدرج المتقطع steps()',
+          explainAr: 'تقسّم دالة <code>steps()</code> الحركة إلى قفزات منفصلة ومحددة العدد بدلاً من الانسياب المستمر الذي تعطيه <code>linear</code>.',
+          state: { steps: '5' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="track-list">
+              <div class="track-row">
+                <span class="track-name" style="color:var(--blue)">linear (continu)</span>
+                <div class="track-rail" id="s32-rail">
+                  <div class="track-puck" id="s32-lin" style="width:74px;background:var(--blue)">Continu</div>
+                </div>
+              </div>
+              <div class="track-row">
+                <span class="track-name" id="s32-lbl" style="color:var(--gold)">steps(5)</span>
+                <div class="track-rail">
+                  <div class="track-puck" id="s32-stp" style="width:74px;background:var(--gold)">Sauts</div>
+                </div>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Étapes
+              <select id="s32-cnt">
+                <option value="4">steps(4)</option>
+                <option value="5" selected>steps(5)</option>
+                <option value="8">steps(8)</option>
+              </select>
+            </label>
+            <button type="button" class="ctrl-btn primary" id="s32-replay">Rejouer la comparaison</button>
+          `,
+          code: (st) => ({
+            html: `<div class="continu">Continu</div>\n<div class="sauts">Sauts</div>`,
+            css: `@keyframes avancer {\n  from { transform: translateX(0); }\n  to   { transform: translateX(280px); }\n}\n\n.continu {\n  animation: avancer 2s linear infinite;\n}\n\n.sauts {\n  animation: avancer 2s steps(${st.steps}) infinite;\n}`
+          }),
+          mount: (root, st, sync) => {
+            const rail = root.querySelector('#s32-rail');
+            const lin = root.querySelector('#s32-lin');
+            const stp = root.querySelector('#s32-stp');
+            const sel = root.querySelector('#s32-cnt');
+            const lbl = root.querySelector('#s32-lbl');
+            const replay = () => {
+              const dist = Math.max(170, rail.clientWidth - 90);
+              lin.style.setProperty('--move-dist', dist + 'px');
+              stp.style.setProperty('--move-dist', dist + 'px');
+              lin.style.animation = 'none';
+              stp.style.animation = 'none';
+              void lin.offsetWidth;
+              lin.style.animation = 'moveRight 2s linear infinite';
+              stp.style.animation = `moveRight 2s steps(${st.steps}) infinite`;
+            };
+            sel.addEventListener('change', () => {
+              st.steps = sel.value;
+              lbl.textContent = `steps(${st.steps})`;
+              replay();
+              sync();
+            });
+            root.querySelector('#s32-replay').addEventListener('click', replay);
+            root._replay = replay;
+          }
+        },
+
+        /* 33. Indicateur de chargement */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Indicateur de chargement',
+          titleAr: 'مؤشر التحميل الدوار <bdi dir="ltr">(Spinner)</bdi>',
+          explainAr: 'نصنع دائرة تحميل متكاملة باستخدام <code>border</code> و<code>border-radius: 50%</code> وجعل الحافة العلوية شفافة <code>border-top-color: transparent</code> مع الدوران المستمر.',
+          state: { paused: false, dur: '1.0' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s33-spinner" id="s33-spinner"></div>
+            <span class="demo-label" id="s33-status">Chargement en cours...</span>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Vitesse
+              <input type="range" class="ctrl-range" id="s33-dur" min="0.4" max="2.5" step="0.1" value="1.0">
+              <span class="ctrl-val" id="s33-dur-v">1.0s</span>
+            </label>
+            <button type="button" class="ctrl-btn" id="s33-pause">Pause / Reprendre</button>
+            <button type="button" class="ctrl-btn primary" id="s33-replay">Rejouer</button>
+          `,
+          code: (st) => ({
+            html: `<div class="spinner" aria-label="Chargement"></div>`,
+            css: `.spinner {\n  width: 110px;\n  height: 110px;\n  border: 10px solid #38BDF8;\n  border-top-color: transparent;\n  border-radius: 50%;\n  animation: rotation ${st.dur}s linear infinite;\n  animation-play-state: ${st.paused ? 'paused' : 'running'};\n}\n\n@keyframes rotation {\n  to { transform: rotate(360deg); }\n}`
+          }),
+          mount: (root, st, sync) => {
+            const sp = root.querySelector('#s33-spinner');
+            const status = root.querySelector('#s33-status');
+            const dur = root.querySelector('#s33-dur');
+            const dv = root.querySelector('#s33-dur-v');
+            const pauseBtn = root.querySelector('#s33-pause');
+            const replayBtn = root.querySelector('#s33-replay');
+            dur.addEventListener('input', () => {
+              st.dur = Number(dur.value).toFixed(1);
+              dv.textContent = st.dur + 's';
+              sp.style.animationDuration = st.dur + 's';
+              sync();
+            });
+            pauseBtn.addEventListener('click', () => {
+              st.paused = !st.paused;
+              sp.classList.toggle('paused', st.paused);
+              status.textContent = st.paused ? 'Indicateur en pause' : 'Chargement en cours...';
+              sync();
+            });
+            replayBtn.addEventListener('click', () => {
+              st.paused = false;
+              sp.classList.remove('paused');
+              sp.style.animation = 'none';
+              void sp.offsetWidth;
+              sp.style.animation = `spinLoader ${st.dur}s linear infinite`;
+              status.textContent = 'Chargement en cours...';
+              sync();
+            });
+          }
+        },
+
+        /* 34. Bandeau défilant en boucle */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Bandeau défilant en boucle',
+          titleAr: 'الشريط الإخباري المتحرك',
+          explainAr: 'يتحرك النص أفقياً داخل الإطار بلا توقف عبر <code>@keyframes</code>، وعند تمرير الفأرة فوقه يتوقف فوراً بواسطة <code>animation-play-state: paused</code>.',
+          state: { dur: '7' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s34-banner" id="s34-banner">
+              <div class="s34-text" id="s34-text">Inscriptions ouvertes au CFPA Taoura</div>
+            </div>
+            <span class="s34-hover-hint" id="s34-hint">Survolez le bandeau pour le mettre en pause</span>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Durée de traversée
+              <input type="range" class="ctrl-range" id="s34-dur" min="3" max="12" step="1" value="7">
+              <span class="ctrl-val" id="s34-dur-v">7s</span>
+            </label>
+          `,
+          code: (st) => ({
+            html: `<div class="bandeau">\n  <span class="texte">Inscriptions ouvertes au CFPA Taoura</span>\n</div>`,
+            css: `.bandeau {\n  overflow: hidden;\n  white-space: nowrap;\n}\n.texte {\n  display: inline-block;\n  padding-left: 100%;\n  animation: defilement ${st.dur}s linear infinite;\n}\n.bandeau:hover .texte {\n  animation-play-state: paused;\n}\n@keyframes defilement {\n  0%   { transform: translateX(0); }\n  100% { transform: translateX(-100%); }\n}`
+          }),
+          mount: (root, st, sync) => {
+            const banner = root.querySelector('#s34-banner');
+            const text = root.querySelector('#s34-text');
+            const hint = root.querySelector('#s34-hint');
+            const dur = root.querySelector('#s34-dur');
+            const dv = root.querySelector('#s34-dur-v');
+            banner.addEventListener('mouseenter', () => {
+              hint.textContent = '⏸ En pause au survol (animation-play-state: paused)';
+              hint.style.color = 'var(--gold)';
+            });
+            banner.addEventListener('mouseleave', () => {
+              hint.textContent = 'Survolez le bandeau pour le mettre en pause';
+              hint.style.color = 'var(--text-sec)';
+            });
+            dur.addEventListener('input', () => {
+              st.dur = dur.value;
+              dv.textContent = st.dur + 's';
+              text.style.animationDuration = st.dur + 's';
+              sync();
+            });
+          }
+        },
+
+        /* 35. overflow et white-space */
+        {
+          lesson: LESSON_4,
+          titleFr: 'overflow et white-space',
+          titleAr: 'إخفاء الفائض ومنع الالتفاف',
+          explainAr: 'تمنع <code>white-space: nowrap</code> انقسام النص إلى أسطر، بينما تقوم <code>overflow: hidden</code> بإخفاء الجزء الخارج عن حدود الإطار.',
+          state: { overflow: 'hidden', ws: 'nowrap' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s35-box" id="s35-box" style="overflow:hidden;white-space:nowrap;">
+              Inscriptions ouvertes au CFPA Taoura — Formation Professionnelle
+            </div>
+            <span class="demo-sublabel" id="s35-note">Texte sur une seule ligne + surplus masqué</span>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn active-opt" id="s35-ov">overflow: hidden</button>
+            <button type="button" class="ctrl-btn active-opt" id="s35-ws">white-space: nowrap</button>
+          `,
+          code: (st) => ({
+            html: `<div class="conteneur">\n  Inscriptions ouvertes au CFPA Taoura — Formation Professionnelle\n</div>`,
+            css: `.conteneur {\n  width: 340px;\n  border: 3px solid #38BDF8;\n  overflow: ${st.overflow};\n  white-space: ${st.ws};\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s35-box');
+            const note = root.querySelector('#s35-note');
+            const bOv = root.querySelector('#s35-ov');
+            const bWs = root.querySelector('#s35-ws');
+            const update = () => {
+              box.style.overflow = st.overflow;
+              box.style.whiteSpace = st.ws;
+              bOv.textContent = 'overflow: ' + st.overflow;
+              bWs.textContent = 'white-space: ' + st.ws;
+              bOv.classList.toggle('active-opt', st.overflow === 'hidden');
+              bWs.classList.toggle('active-opt', st.ws === 'nowrap');
+              if (st.ws === 'normal') {
+                note.textContent = 'Sans nowrap : le texte passe automatiquement à la ligne';
+              } else if (st.overflow === 'visible') {
+                note.textContent = 'Sans overflow: hidden : le texte dépasse hors du cadre !';
+              } else {
+                note.textContent = 'Texte sur une seule ligne + surplus masqué';
+              }
+              sync();
+            };
+            bOv.addEventListener('click', () => {
+              st.overflow = st.overflow === 'hidden' ? 'visible' : 'hidden';
+              update();
+            });
+            bWs.addEventListener('click', () => {
+              st.ws = st.ws === 'nowrap' ? 'normal' : 'nowrap';
+              update();
+            });
+          }
+        },
+
+        /* 36. Détourage */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Détourage',
+          titleAr: 'التفريغ وشفافية الخلفية <bdi dir="ltr">(Détourage)</bdi>',
+          explainAr: 'يعني التفريغ عزل العنصر المرئي عن خلفيته باستخدام صيغ تدعم الشفافية مثل <code>PNG</code> أو <code>WebP</code> أو <code>SVG</code> لتظهر خلفية الصفحة وراءه بوضوح.',
+          state: { bg: 'checker', opaque: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s36-stage-frame checkerboard" id="s36-frame">
+              <div class="s36-subject" id="s36-subj" style="background:transparent">
+                <svg width="140" height="140" viewBox="0 0 140 140" aria-label="Sujet détouré">
+                  <polygon points="70,12 126,44 126,96 70,128 14,96 14,44" fill="#1E3A8A" stroke="#D4A017" stroke-width="5"/>
+                  <circle cx="70" cy="64" r="24" fill="#38BDF8"/>
+                  <path d="M56 64 L66 74 L86 52" fill="none" stroke="#0B1120" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="44" y="96" width="52" height="12" rx="6" fill="#D4A017"/>
+                </svg>
+              </div>
+            </div>
+            <span class="demo-sublabel" id="s36-info">Fond transparent : l'arrière-plan reste visible derrière le sujet</span>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn active-opt" id="s36-mode">Avec détourage (Transparent)</button>
+            <button type="button" class="ctrl-btn" data-bg="checker">Damier</button>
+            <button type="button" class="ctrl-btn" data-bg="#1E3A8A">Fond Bleu</button>
+            <button type="button" class="ctrl-btn" data-bg="#D4A017">Fond Or</button>
+          `,
+          code: (st) => ({
+            html: `<div class="conteneur-page">\n  <svg class="sujet-detoure" viewBox="0 0 140 140">...</svg>\n</div>`,
+            css: `.conteneur-page {\n  background: ${st.bg === 'checker' ? 'url(damier-transparent)' : st.bg};\n}\n\n.sujet-detoure {\n  /* PNG, WebP ou SVG : sans fond blanc */\n  background-color: ${st.opaque ? '#FFFFFF' : 'transparent'};\n}`
+          }),
+          mount: (root, st, sync) => {
+            const frame = root.querySelector('#s36-frame');
+            const subj = root.querySelector('#s36-subj');
+            const info = root.querySelector('#s36-info');
+            const modeBtn = root.querySelector('#s36-mode');
+            modeBtn.addEventListener('click', () => {
+              st.opaque = !st.opaque;
+              subj.style.backgroundColor = st.opaque ? '#FFFFFF' : 'transparent';
+              modeBtn.textContent = st.opaque ? 'Sans détourage (Fond blanc)' : 'Avec détourage (Transparent)';
+              modeBtn.classList.toggle('active-opt', !st.opaque);
+              info.textContent = st.opaque
+                ? 'Fond blanc opaque : masque l’arrière-plan de la page'
+                : 'Fond transparent : l’arrière-plan reste visible derrière le sujet';
+              sync();
+            });
+            root.querySelectorAll('[data-bg]').forEach(b => {
+              b.addEventListener('click', () => {
+                st.bg = b.dataset.bg;
+                if (st.bg === 'checker') {
+                  frame.classList.add('checkerboard');
+                  frame.style.backgroundColor = '';
+                } else {
+                  frame.classList.remove('checkerboard');
+                  frame.style.backgroundColor = st.bg;
+                }
+                sync();
+              });
+            });
+          }
+        },
+
+        /* 37. Propriété clip-path */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Propriété clip-path',
+          titleAr: 'قص الأشكال الهندسية <bdi dir="ltr">(clip-path)</bdi>',
+          explainAr: 'تسمح خاصية <code>clip-path</code> بقص العنصر على شكل دائرة <code>circle(50%)</code> أو مضلع <code>polygon(...)</code> مباشرة عبر CSS.',
+          state: { clip: 'circle(50%)', label: 'Cercle' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s37-card" id="s37-card" style="clip-path:circle(50%)">
+              <span>CFPA</span>
+              <span style="font-size:0.7em">CSS Clip</span>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn" data-clip="none">Rectangle</button>
+            <button type="button" class="ctrl-btn active-opt" data-clip="circle(50%)">circle(50%)</button>
+            <button type="button" class="ctrl-btn" data-clip="polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)">Losange</button>
+            <button type="button" class="ctrl-btn" data-clip="polygon(50% 0%, 100% 100%, 0% 100%)">Triangle</button>
+            <button type="button" class="ctrl-btn" data-clip="polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)">Hexagone</button>
+          `,
+          code: (st) => ({
+            html: `<div class="visuel">CFPA CSS Clip</div>`,
+            css: `.visuel {\n  width: 220px;\n  height: 220px;\n  background: linear-gradient(135deg, #38BDF8, #D4A017);\n  clip-path: ${st.clip};\n  transition: clip-path 0.45s ease;\n}`
+          }),
+          mount: (root, st, sync) => {
+            const card = root.querySelector('#s37-card');
+            const btns = root.querySelectorAll('[data-clip]');
+            btns.forEach(b => {
+              b.addEventListener('click', () => {
+                btns.forEach(x => x.classList.remove('active-opt'));
+                b.classList.add('active-opt');
+                st.clip = b.dataset.clip;
+                card.style.clipPath = st.clip;
+                sync();
+              });
+            });
+          }
+        },
+
+        /* 38. Couleur semi-transparente */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Couleur semi-transparente',
+          titleAr: 'الألوان شبه الشفافة (rgba مقابل opacity)',
+          explainAr: 'تطبّق <code>rgba()</code> الشفافية على لون الخلفية فقط مع بقاء النص واضحاً، بينما تخفّض <code>opacity</code> وضوح العنصر ومحتواه معاً.',
+          state: { alpha: '0.35' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s38-backdrop">
+              <div class="s38-card" id="s38-rgba" style="background:rgba(16, 24, 39, 0.35)">
+                <h4>rgba(..., 0.35)</h4>
+                <p>Le texte reste 100% lisible !</p>
+              </div>
+              <div class="s38-card" id="s38-op" style="background:#101827;opacity:0.35">
+                <h4>opacity: 0.35</h4>
+                <p>Le texte devient pâle aussi !</p>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <label class="ctrl-group">Transparence (alpha)
+              <input type="range" class="ctrl-range" id="s38-a" min="0.1" max="1" step="0.05" value="0.35">
+              <span class="ctrl-val" id="s38-a-v">0.35</span>
+            </label>
+          `,
+          code: (st) => ({
+            html: `<div class="carte-rgba">Le texte reste 100% lisible !</div>\n<div class="carte-opacity">Le texte devient pâle aussi !</div>`,
+            css: `/* Seule la couleur de fond est transparente */\n.carte-rgba {\n  background-color: rgba(16, 24, 39, ${st.alpha});\n  color: #FFFFFF;\n}\n\n/* Tout l'élément (fond + texte) est transparent */\n.carte-opacity {\n  background-color: #101827;\n  color: #FFFFFF;\n  opacity: ${st.alpha};\n}`
+          }),
+          mount: (root, st, sync) => {
+            const cRgba = root.querySelector('#s38-rgba');
+            const cOp = root.querySelector('#s38-op');
+            const slider = root.querySelector('#s38-a');
+            const av = root.querySelector('#s38-a-v');
+            slider.addEventListener('input', () => {
+              st.alpha = Number(slider.value).toFixed(2).replace(/0$/, '');
+              av.textContent = st.alpha;
+              cRgba.style.background = `rgba(16, 24, 39, ${st.alpha})`;
+              cRgba.querySelector('h4').textContent = `rgba(..., ${st.alpha})`;
+              cOp.style.opacity = st.alpha;
+              cOp.querySelector('h4').textContent = `opacity: ${st.alpha}`;
+              sync();
+            });
+          }
+        },
+
+        /* 39. Performance des animations */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Performance des animations',
+          titleAr: 'أداء الرسوم المتحركة',
+          explainAr: 'لتحقيق سلاسة عالية (60fps) في <code>@keyframes</code>، نستخدم <code>transform</code> و<code>opacity</code> بدلاً من <code>width</code> و<code>margin</code> المكلفة للمتصفح.',
+          state: { running: true },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="perf-stack">
+              <div class="perf-row">
+                <div class="perf-head" style="color:var(--emerald)">
+                  <span>✓ Rapide : @keyframes transform</span>
+                  <span class="demo-sublabel">Voisin immobile</span>
+                </div>
+                <div class="perf-lane">
+                  <div class="perf-good-box" id="s39-good" style="animation:perfGoodMove 1.8s ease-in-out infinite">transform</div>
+                  <div class="perf-neighbor">Voisin stable</div>
+                </div>
+              </div>
+              <div class="perf-row">
+                <div class="perf-head" style="color:var(--coral)">
+                  <span>✕ Lourd : @keyframes width + margin</span>
+                  <span class="demo-sublabel">Voisin repoussé à chaque image</span>
+                </div>
+                <div class="perf-lane">
+                  <div class="perf-bad-box" id="s39-bad" style="animation:perfBadMove 1.8s ease-in-out infinite">width+margin</div>
+                  <div class="perf-neighbor">Voisin instable</div>
+                </div>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s39-toggle">Pause / Reprendre</button>
+          `,
+          code: () => ({
+            html: `<div class="anime-rapide">transform</div>\n<div class="anime-lourde">width+margin</div>`,
+            css: `/* ✓ Fluide : aucune modification de géométrie */\n@keyframes fluide {\n  0%, 100% { transform: translateX(0); }\n  50%      { transform: translateX(70px); }\n}\n\n/* ✕ Coûteux : recalcul complet de mise en page */\n@keyframes lourd {\n  0%, 100% { width: 110px; margin-left: 0; }\n  50%      { width: 185px; margin-left: 55px; }\n}`
+          }),
+          mount: (root, st) => {
+            const g = root.querySelector('#s39-good');
+            const b = root.querySelector('#s39-bad');
+            root.querySelector('#s39-toggle').addEventListener('click', () => {
+              st.running = !st.running;
+              const ps = st.running ? 'running' : 'paused';
+              g.style.animationPlayState = ps;
+              b.style.animationPlayState = ps;
+            });
+          }
+        },
+
+        /* 40. Accessibilité des animations */
+        {
+          lesson: LESSON_4,
+          titleFr: 'Accessibilité des animations',
+          titleAr: 'إتاحة الوصول في الحركات المتقدمة',
+          explainAr: 'تفرض قواعد الإتاحة إيقاف الحركات الدوارة أو المتكررة داخل <code>@media (prefers-reduced-motion: reduce)</code> احتراماً لمن يعانون من حساسية الحركة.',
+          state: { reduced: false },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="compare-grid">
+              <div class="compare-card">
+                <span class="demo-label">Animation continue</span>
+                <div class="s33-spinner" id="s40-spin" style="width:74px;height:74px;border-width:8px"></div>
+                <span class="demo-sublabel" id="s40-spin-lbl">En rotation</span>
+              </div>
+              <div class="compare-card">
+                <span class="demo-label">Bannière / Alerte</span>
+                <div class="rm-box animating" id="s40-box" style="width:140px;height:74px;font-size:16px">Alerte</div>
+                <span class="demo-sublabel" id="s40-box-lbl">Mouvement actif</span>
+              </div>
+            </div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn primary" id="s40-toggle">Préférence : Normal → Activer reduce</button>
+          `,
+          code: (st) => ({
+            html: `<div class="spinner"></div>\n<div class="alerte">Alerte</div>`,
+            css: `.spinner { animation: rotation 1s linear infinite; }\n.alerte  { animation: flottement 1.8s infinite; }\n\n/* Préférence simulée : ${st.reduced ? 'REDUCE' : 'Normal'} */\n@media (prefers-reduced-motion: reduce) {\n  .spinner,\n  .alerte {\n    animation: none;\n  }\n}`
+          }),
+          mount: (root, st, sync) => {
+            const sp = root.querySelector('#s40-spin');
+            const bx = root.querySelector('#s40-box');
+            const spL = root.querySelector('#s40-spin-lbl');
+            const bxL = root.querySelector('#s40-box-lbl');
+            const btn = root.querySelector('#s40-toggle');
+            btn.addEventListener('click', () => {
+              st.reduced = !st.reduced;
+              sp.classList.toggle('paused', st.reduced);
+              sp.style.animation = st.reduced ? 'none' : 'spinLoader 1s linear infinite';
+              bx.classList.toggle('reduced', st.reduced);
+              spL.textContent = st.reduced ? 'Arrêtée (accessible)' : 'En rotation';
+              bxL.textContent = st.reduced ? 'Immobile (accessible)' : 'Mouvement actif';
+              btn.textContent = st.reduced
+                ? 'Préférence : reduce → Revenir à Normal'
+                : 'Préférence : Normal → Activer reduce';
+              sync();
+            });
+          }
+        },
+
+        /* 41. Nom d'une animation */
+        {
+          lesson: LESSON_4,
+          titleFr: "Nom d'une animation",
+          titleAr: 'تسمية الحركة ومطابقة @keyframes',
+          explainAr: 'يجب أن يطابق قيمة <code>animation-name</code> الاسم المعرّف في <code>@keyframes</code> حرفياً (مع مراعاة الأحرف الكبيرة والصغيرة) وإلا فلن تعمل الحركة.',
+          state: { name: 'pulsation' },
+          defaultTab: 'css',
+          demoHtml: () => `
+            <div class="s41-box" id="s41-box" style="animation-name:pulsation">Élément</div>
+            <div class="s41-status ok" id="s41-status">✓ Correspondance exacte : @keyframes pulsation</div>
+          `,
+          controlsHtml: () => `
+            <button type="button" class="ctrl-btn active-opt" data-n="pulsation">pulsation (Correct)</button>
+            <button type="button" class="ctrl-btn" data-n="Pulsation">Pulsation (Majuscule !)</button>
+            <button type="button" class="ctrl-btn" data-n="rebond-x">rebond-x (Introuvable)</button>
+          `,
+          code: (st) => ({
+            html: `<div class="element">Élément</div>`,
+            css: `/* Nom défini en minuscules */\n@keyframes pulsation {\n  0%, 100% { transform: scale(1); background: #1E3A8A; }\n  50%      { transform: scale(1.16); background: #D4A017; }\n}\n\n.element {\n  /* Doit correspondre EXACTEMENT */\n  animation-name: ${st.name};\n  animation-duration: 1.4s;\n  animation-iteration-count: infinite;\n}`
+          }),
+          mount: (root, st, sync) => {
+            const box = root.querySelector('#s41-box');
+            const status = root.querySelector('#s41-status');
+            const btns = root.querySelectorAll('[data-n]');
+            btns.forEach(b => {
+              b.addEventListener('click', () => {
+                btns.forEach(x => x.classList.remove('active-opt'));
+                b.classList.add('active-opt');
+                st.name = b.dataset.n;
+                if (st.name === 'pulsation') {
+                  box.style.animationName = 'pulsation';
+                  status.className = 's41-status ok';
+                  status.textContent = '✓ Correspondance exacte : @keyframes pulsation';
+                } else if (st.name === 'Pulsation') {
+                  box.style.animationName = 'none';
+                  status.className = 's41-status err';
+                  status.textContent = '✕ Erreur de casse : "Pulsation" ≠ "pulsation"';
+                } else {
+                  box.style.animationName = 'none';
+                  status.className = 's41-status err';
+                  status.textContent = '✕ Erreur : @keyframes rebond-x n’existe pas';
+                }
+                sync();
+              });
+            });
+          }
+        }
+      ];
+
+      /* =====================================================================
+         RENDER ALL 41 SLIDES INTO THE VERTICAL PRESENTATION TRACK
+         ===================================================================== */
+      const track = document.getElementById('slide-track');
+      const totalSlides = slides.length;
+      const slideControllers = [];
+
+      slides.forEach((slide, idx) => {
+        const slideEl = document.createElement('section');
+        slideEl.className = 'slide';
+        slideEl.setAttribute('aria-label', `Diapositive ${idx + 1} sur ${totalSlides} : ${slide.titleFr}`);
+        slideEl.dataset.index = String(idx);
+
+        const numStr = String(idx + 1).padStart(2, '0');
+        const initialCode = slide.code(slide.state);
+        const hasJS = Boolean(initialCode.js);
+
+        slideEl.innerHTML = `
+          <header class="slide-header">
+            <div class="slide-meta-row">
+              <div class="slide-meta-info">
+                <span class="lesson-name">${slide.lesson}</span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span class="slide-counter">${numStr} / ${totalSlides}</span>
+              </div>
+              <div class="slide-nav-actions">
+                <button type="button" class="nav-btn prev-btn" aria-label="Diapositive précédente" ${idx === 0 ? 'disabled' : ''}>▲ Précédent</button>
+                <button type="button" class="nav-btn next-btn" aria-label="Diapositive suivante" ${idx === totalSlides - 1 ? 'disabled' : ''}>▼ Suivant</button>
+              </div>
+            </div>
+            <div class="slide-titles-row">
+              <h1 class="title-fr">${idx + 1}. ${slide.titleFr}</h1>
+              <p class="title-ar" dir="rtl">${slide.titleAr}</p>
+            </div>
+          </header>
+
+          <main class="slide-body">
+            <div class="demo-column">
+              <div class="ar-explanation" dir="rtl">${slide.explainAr}</div>
+              <div class="demo-panel">
+                <div class="demo-stage">${slide.demoHtml()}</div>
+                <div class="demo-controls">${slide.controlsHtml()}</div>
+              </div>
+            </div>
+
+            <div class="code-column">
+              <div class="code-toolbar">
+                <div class="code-tabs" role="tablist">
+                  <button type="button" class="code-tab ${slide.defaultTab === 'html' ? 'active' : ''}" role="tab" data-lang="html">HTML</button>
+                  <button type="button" class="code-tab ${slide.defaultTab === 'css' ? 'active' : ''}" role="tab" data-lang="css">CSS</button>
+                  ${hasJS ? `<button type="button" class="code-tab ${slide.defaultTab === 'js' ? 'active' : ''}" role="tab" data-lang="js">JS</button>` : ''}
+                </div>
+                <button type="button" class="copy-btn">Copier</button>
+              </div>
+              <div class="code-scroll" tabindex="0">
+                <div class="code-lines"></div>
+              </div>
+            </div>
+          </main>
+        `;
+
+        track.appendChild(slideEl);
+
+        let activeTab = slide.defaultTab || 'css';
+        const codeLinesEl = slideEl.querySelector('.code-lines');
+        const tabBtns = slideEl.querySelectorAll('.code-tab');
+        const copyBtn = slideEl.querySelector('.copy-btn');
+
+        const renderCode = () => {
+          const snippets = slide.code(slide.state);
+          const raw = snippets[activeTab] || snippets.css || snippets.html || '';
+          codeLinesEl.innerHTML = renderCodeLines(raw, activeTab);
+        };
+
+        renderCode();
+
+        tabBtns.forEach(tab => {
+          tab.addEventListener('click', () => {
+            tabBtns.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeTab = tab.dataset.lang;
+            renderCode();
+          });
+        });
+
+        copyBtn.addEventListener('click', () => {
+          const snippets = slide.code(slide.state);
+          const raw = snippets[activeTab] || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(raw).catch(() => {});
+          }
+          copyBtn.textContent = 'Copié ✓';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.textContent = 'Copier';
+            copyBtn.classList.remove('copied');
+          }, 1400);
+        });
+
+        const demoPanel = slideEl.querySelector('.demo-panel');
+        if (slide.mount) {
+          slide.mount(demoPanel, slide.state, renderCode);
+        }
+
+        slideEl.querySelector('.prev-btn').addEventListener('click', () => goToSlide(currentSlide - 1));
+        slideEl.querySelector('.next-btn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+        slideControllers.push({ el: slideEl, demoPanel });
+      });
+
+      /* =====================================================================
+         NAVIGATION: ONE SCROLL = ONE PRESENTATION SLIDE
+         ===================================================================== */
+      let currentSlide = 0;
+      let lockUntil = 0;
+      let lastWheelStamp = 0;
+      let touchStartY = 0;
+      let touchInScrollableCode = false;
+
+      function applySlideTransform() {
+        track.style.transform = `translate3d(0, -${currentSlide * 100}%, 0)`;
+        document.body.dataset.currentSlide = String(currentSlide + 1);
+      }
+
+      function goToSlide(targetIndex) {
+        const clamped = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        if (clamped === currentSlide) return;
+        currentSlide = clamped;
+        applySlideTransform();
+
+        const ctrl = slideControllers[currentSlide];
+        if (ctrl && ctrl.demoPanel && typeof ctrl.demoPanel._replay === 'function') {
+          setTimeout(() => ctrl.demoPanel._replay(), 220);
+        }
+      }
+
+      // Check initial query param ?slide=N if provided
+      const params = new URLSearchParams(window.location.search);
+      const startParam = parseInt(params.get('slide') || '1', 10);
+      if (!isNaN(startParam) && startParam >= 1 && startParam <= totalSlides) {
+        currentSlide = startParam - 1;
+        applySlideTransform();
+      } else {
+        applySlideTransform();
+      }
+
+      // Wheel navigation with transition lock + code-scroll isolation
+      window.addEventListener('wheel', (e) => {
+        const codeBox = e.target.closest('.code-scroll');
+        if (codeBox && (codeBox.scrollHeight > codeBox.clientHeight || codeBox.scrollWidth > codeBox.clientWidth)) {
+          // Allow internal scrolling inside long code without changing presentation slides
+          return;
+        }
+
+        e.preventDefault();
+
+        const now = Date.now();
+        // Trackpad inertia guard: ignore continuous tail events within same gesture
+        const isTrackpadTail = (now - lastWheelStamp) < 95;
+        lastWheelStamp = now;
+
+        if (now < lockUntil || (isTrackpadTail && now < lockUntil + 220)) {
+          return;
+        }
+        if (Math.abs(e.deltaY) < 6 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) {
+          return;
+        }
+
+        lockUntil = now + 700;
+        if (e.deltaY > 0) {
+          goToSlide(currentSlide + 1);
+        } else {
+          goToSlide(currentSlide - 1);
+        }
+      }, { passive: false });
+
+      // Touch swipe navigation
+      window.addEventListener('touchstart', (e) => {
+        if (!e.touches.length) return;
+        touchStartY = e.touches[0].clientY;
+        const codeBox = e.target.closest('.code-scroll');
+        touchInScrollableCode = Boolean(codeBox && codeBox.scrollHeight > codeBox.clientHeight);
+      }, { passive: true });
+
+      window.addEventListener('touchend', (e) => {
+        if (touchInScrollableCode || !e.changedTouches.length) return;
+        const dy = touchStartY - e.changedTouches[0].clientY;
+        const now = Date.now();
+        if (Math.abs(dy) > 48 && now >= lockUntil) {
+          lockUntil = now + 700;
+          if (dy > 0) goToSlide(currentSlide + 1);
+          else goToSlide(currentSlide - 1);
+        }
+      }, { passive: true });
+
+      // Keyboard navigation (respecting sliders and focused buttons/links)
+      window.addEventListener('keydown', (e) => {
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        const isRange = tag === 'input' && e.target.type === 'range';
+        const isSelect = tag === 'select';
+        const isInteractive = tag === 'button' || tag === 'a';
+
+        if (isRange || isSelect) {
+          if (e.key === 'PageDown') { e.preventDefault(); goToSlide(currentSlide + 1); }
+          if (e.key === 'PageUp') { e.preventDefault(); goToSlide(currentSlide - 1); }
+          return;
+        }
+
+        if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(currentSlide + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(currentSlide - 1);
+        } else if (e.key === 'ArrowRight' && !isInteractive) {
+          e.preventDefault();
+          goToSlide(currentSlide + 1);
+        } else if (e.key === 'ArrowLeft' && !isInteractive) {
+          e.preventDefault();
+          goToSlide(currentSlide - 1);
+        } else if (e.key === ' ' && !isInteractive && !e.target.closest('.code-scroll')) {
+          e.preventDefault();
+          goToSlide(currentSlide + 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToSlide(totalSlides - 1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
